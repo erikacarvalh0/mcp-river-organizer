@@ -3,6 +3,7 @@ export {
   type Config,
   configSchema,
   emptyState,
+  ISSUE_KEYS,
   type IssueKey,
   type Origin,
   originSchema,
