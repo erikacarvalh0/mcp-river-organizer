@@ -2,6 +2,7 @@
   "name": "@erikacarvalh0/river-organizer",
   "version": "0.0.0",
   "description": "River, a small dog that runs your daily task check-in through MCP.",
+  "author": "Erika Carvalho",
   "license": "MIT",
   "type": "module",
   "bin": {
