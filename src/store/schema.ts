@@ -9,7 +9,8 @@ const isoDateTime = z.iso.datetime();
  * Keys of the custom validation issues raised here. Each custom issue carries
  * `params.key` (plus its variables) so the message can be translated later.
  */
-export type IssueKey = "invalid_source_id" | "not_claude_artifact" | "duplicate_source_id";
+export type IssueKey =
+  "invalid_source_id" | "duplicate_source_id" | "write_back_required" | "write_back_url_only";
 
 function keyed(key: IssueKey, message: string) {
   return { message, params: { key } };
@@ -22,24 +23,37 @@ const sourceId = z
     keyed("invalid_source_id", "use lowercase letters, digits and dashes"),
   );
 
-const markdownSource = z.object({
-  id: sourceId,
-  type: z.literal("markdown"),
-  path: z.string().min(1),
-});
+const fileOrigin = z.object({ kind: z.literal("file"), path: z.string().min(1) });
+const urlOrigin = z.object({ kind: z.literal("url"), url: z.url({ protocol: /^https?$/ }) });
+const inlineOrigin = z.object({ kind: z.literal("inline") });
 
-const claudeDocSource = z.object({
-  id: sourceId,
-  type: z.literal("claude-doc"),
-  url: z
-    .url()
-    .refine(
-      (url) => /^https:\/\/claude\.ai\/(code\/)?artifact\//.test(url),
-      keyed("not_claude_artifact", "must be a claude.ai artifact link"),
-    ),
-});
+export const originSchema = z.discriminatedUnion("kind", [fileOrigin, urlOrigin, inlineOrigin]);
 
-export const sourceSchema = z.discriminatedUnion("type", [markdownSource, claudeDocSource]);
+/** A list of tasks and where it comes from (spec §4). */
+export const sourceSchema = z
+  .object({
+    id: sourceId,
+    type: z.literal("list"),
+    origin: originSchema,
+    /** url origins only: who records "done" (spec §4.3). */
+    writeBack: z.enum(["agent", "local"]).optional(),
+  })
+  .superRefine((source, ctx) => {
+    if (source.origin.kind === "url" && !source.writeBack) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["writeBack"],
+        ...keyed("write_back_required", 'url sources need writeBack: "agent" or "local"'),
+      });
+    }
+    if (source.origin.kind !== "url" && source.writeBack) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["writeBack"],
+        ...keyed("write_back_url_only", "writeBack only applies to url sources"),
+      });
+    }
+  });
 
 export const configSchema = z
   .object({
@@ -73,8 +87,12 @@ const cycleRecord = z.object({
   completions: z.record(z.string(), isoDateTime).default({}),
 });
 
+/** Metadata of the last content parsed for a url or inline source; the content is a separate file. */
 const snapshotRecord = z.object({
   syncedAt: isoDateTime,
+  via: z.enum(["fetch", "agent", "inline"]),
+  contentHash: z.string().regex(/^sha256:[0-9a-f]{64}$/),
+  taskCount: z.int().min(0),
   doneIds: z.array(z.string()).default([]),
 });
 
@@ -83,12 +101,15 @@ export const stateSchema = z.object({
   cycles: z.array(cycleRecord).default([]),
   lastCheckinAt: isoDateTime.optional(),
   snapshots: z.record(z.string(), snapshotRecord).default({}),
+  /** taskId -> ISO timestamp: done marks kept only in River (spec §4.3). */
+  localDone: z.record(z.string(), isoDateTime).default({}),
 });
 
+export type Origin = z.infer<typeof originSchema>;
 export type Source = z.infer<typeof sourceSchema>;
 export type Config = z.infer<typeof configSchema>;
 export type State = z.infer<typeof stateSchema>;
 
 export function emptyState(): State {
-  return { version: SCHEMA_VERSION, cycles: [], snapshots: {} };
+  return { version: SCHEMA_VERSION, cycles: [], snapshots: {}, localDone: {} };
 }

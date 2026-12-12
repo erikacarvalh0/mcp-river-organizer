@@ -10,10 +10,18 @@ const validConfig: Config = {
   language: "pt-BR",
   cycle: { lengthDays: 7, startedAt: "2026-12-07" },
   sources: [
-    { id: "personal", type: "markdown", path: "~/notes/tasks.md" },
-    { id: "pending", type: "claude-doc", url: "https://claude.ai/artifact/abc123" },
+    { id: "personal", type: "list", origin: { kind: "file", path: "~/notes/tasks.md" } },
+    {
+      id: "pending",
+      type: "list",
+      origin: { kind: "url", url: "https://claude.ai/artifact/abc123" },
+      writeBack: "agent",
+    },
+    { id: "pasted", type: "list", origin: { kind: "inline" } },
   ],
 };
+
+const urlSource = validConfig.sources[1]!;
 
 const validState: State = {
   version: 1,
@@ -21,11 +29,20 @@ const validState: State = {
     {
       startedAt: "2026-12-07",
       endsAt: "2026-12-14",
-      completions: { "personal:travel:3f2a91": "2026-12-09T10:12:00Z" },
+      completions: { "personal:3f2a91c0": "2026-12-09T10:12:00Z" },
     },
   ],
   lastCheckinAt: "2026-12-12T09:01:00Z",
-  snapshots: { pending: { syncedAt: "2026-12-12T09:00:40Z", doneIds: ["abc.10"] } },
+  snapshots: {
+    pending: {
+      syncedAt: "2026-12-12T09:00:40Z",
+      via: "agent",
+      contentHash: `sha256:${"a".repeat(64)}`,
+      taskCount: 98,
+      doneIds: ["pending:7c1e09ab"],
+    },
+  },
+  localDone: { "pasted:91d2aa03": "2026-12-12T10:30:00Z" },
 };
 
 let root: string;
@@ -109,7 +126,10 @@ describe("Store: config", () => {
   it("rejects duplicate source ids", async () => {
     const dup = {
       ...validConfig,
-      sources: [validConfig.sources[0], { ...validConfig.sources[0], path: "other.md" }],
+      sources: [
+        validConfig.sources[0],
+        { ...validConfig.sources[0], origin: { kind: "file", path: "other.md" } },
+      ],
     };
     await writeRaw("config.json", JSON.stringify(dup));
     const error = await expectStoreError(store.loadConfig(), "invalid_schema");
@@ -132,15 +152,57 @@ describe("Store: config", () => {
     ]);
   });
 
-  it("rejects a claude-doc source that is not a claude.ai artifact link", async () => {
+  it("accepts any http(s) url", async () => {
+    const config: Config = {
+      ...validConfig,
+      sources: [{ ...urlSource, origin: { kind: "url", url: "http://example.com/tasks.md" } }],
+    };
+    await store.saveConfig(config);
+    expect(await store.loadConfig()).toEqual(config);
+  });
+
+  it("rejects a url that is not http(s)", async () => {
     const bad = {
       ...validConfig,
-      sources: [{ id: "doc", type: "claude-doc", url: "https://example.com/doc" }],
+      sources: [{ ...urlSource, origin: { kind: "url", url: "file:///etc/passwd" } }],
     };
     await writeRaw("config.json", JSON.stringify(bad));
     const error = await expectStoreError(store.loadConfig(), "invalid_schema");
     expect(error.details.issues).toMatchObject([
-      { path: ["sources", 0, "url"], params: { key: "not_claude_artifact" } },
+      { code: "invalid_format", path: ["sources", 0, "origin", "url"] },
+    ]);
+  });
+
+  it("rejects an unknown origin kind", async () => {
+    const bad = { ...validConfig, sources: [{ id: "x", type: "list", origin: { kind: "ftp" } }] };
+    await writeRaw("config.json", JSON.stringify(bad));
+    const error = await expectStoreError(store.loadConfig(), "invalid_schema");
+    expect(error.details.issues?.[0]?.path).toEqual(["sources", 0, "origin", "kind"]);
+  });
+
+  it("requires writeBack on url sources", async () => {
+    const withoutWriteBack: Partial<typeof urlSource> = { ...urlSource };
+    delete withoutWriteBack.writeBack;
+    await writeRaw("config.json", JSON.stringify({ ...validConfig, sources: [withoutWriteBack] }));
+    const error = await expectStoreError(store.loadConfig(), "invalid_schema");
+    expect(error.details.issues).toMatchObject([
+      { path: ["sources", 0, "writeBack"], params: { key: "write_back_required" } },
+    ]);
+  });
+
+  it("rejects writeBack on file and inline sources", async () => {
+    const bad = {
+      ...validConfig,
+      sources: [
+        { ...validConfig.sources[0], writeBack: "agent" },
+        { ...validConfig.sources[2], writeBack: "local" },
+      ],
+    };
+    await writeRaw("config.json", JSON.stringify(bad));
+    const error = await expectStoreError(store.loadConfig(), "invalid_schema");
+    expect(error.details.issues).toMatchObject([
+      { path: ["sources", 0, "writeBack"], params: { key: "write_back_url_only" } },
+      { path: ["sources", 1, "writeBack"], params: { key: "write_back_url_only" } },
     ]);
   });
 
@@ -185,6 +247,23 @@ describe("Store: state", () => {
   it("round-trips a state", async () => {
     await store.saveState(validState);
     expect(await store.loadState()).toEqual(validState);
+  });
+
+  it("defaults localDone for a state written without it", async () => {
+    const withoutLocalDone: Partial<State> = { ...validState };
+    delete withoutLocalDone.localDone;
+    await writeRaw("state.json", JSON.stringify(withoutLocalDone));
+    expect((await store.loadState()).localDone).toEqual({});
+  });
+
+  it("rejects a snapshot with a malformed content hash", async () => {
+    const bad = {
+      ...validState,
+      snapshots: { pending: { ...validState.snapshots.pending, contentHash: "md5:abc" } },
+    };
+    await writeRaw("state.json", JSON.stringify(bad));
+    const error = await expectStoreError(store.loadState(), "invalid_schema");
+    expect(error.details.issues?.[0]?.path).toEqual(["snapshots", "pending", "contentHash"]);
   });
 
   it("rejects a malformed completion timestamp", async () => {

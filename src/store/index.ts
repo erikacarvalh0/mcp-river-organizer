@@ -4,6 +4,8 @@ export {
   configSchema,
   emptyState,
   type IssueKey,
+  type Origin,
+  originSchema,
   SCHEMA_VERSION,
   type Source,
   type State,
