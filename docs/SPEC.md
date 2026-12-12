@@ -93,7 +93,7 @@ mcp-river-organizer/
 │   │   └── origins/          # file.ts, url.ts, inline.ts
 │   ├── store/                # config + state persistence
 │   ├── render/               # banner, progress bars, task lists
-│   └── i18n/                 # en.json, pt-BR.json, t()
+│   └── i18n/                 # locales/en.ts, locales/pt-BR.ts, t()
 ├── adapters/
 │   ├── claude-code/          # plugin manifest, hook, .mcp.json
 │   └── rules/                # AGENTS.md snippet
