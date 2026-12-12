@@ -71,14 +71,14 @@ progress for the current cycle. Then it asks what you want to work on.
 
 ### Tech stack
 
-| Concern | Choice |
-|---|---|
-| Language / runtime | TypeScript, Node.js ≥ 20 |
-| MCP | `@modelcontextprotocol/sdk` (stdio transport) |
-| Validation | `zod` |
-| Tests | `vitest` |
-| Lint / format | `eslint` + `prettier` |
-| Distribution | scoped npm package `@erikacarvalh0/river-organizer`, runnable with `npx @erikacarvalh0/river-organizer` |
+| Concern            | Choice                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| Language / runtime | TypeScript, Node.js ≥ 20                                                                                |
+| MCP                | `@modelcontextprotocol/sdk` (stdio transport)                                                           |
+| Validation         | `zod`                                                                                                   |
+| Tests              | `vitest`                                                                                                |
+| Lint / format      | `eslint` + `prettier`                                                                                   |
+| Distribution       | scoped npm package `@erikacarvalh0/river-organizer`, runnable with `npx @erikacarvalh0/river-organizer` |
 
 ### Repository layout
 
@@ -112,13 +112,12 @@ mcp-river-organizer/
 ```jsonc
 {
   "version": 1,
-  "language": "auto",              // "auto" | "en" | "pt-BR"
+  "language": "auto", // "auto" | "en" | "pt-BR"
   "cycle": { "lengthDays": 7, "startedAt": "2026-12-07" },
   "sources": [
     { "id": "personal", "type": "markdown", "path": "~/notes/tasks.md" },
-    { "id": "pending", "type": "claude-doc",
-      "url": "https://claude.ai/artifact/<doc-id>" }
-  ]
+    { "id": "pending", "type": "claude-doc", "url": "https://claude.ai/artifact/<doc-id>" },
+  ],
 }
 ```
 
@@ -132,16 +131,18 @@ The home directory can be overridden with the `RIVER_HOME` env var. Tests rely o
   "cycles": [
     {
       "startedAt": "2026-12-07",
-      "endsAt": "2026-12-14",          // exclusive
-      "completions": {                 // taskId -> ISO timestamp
-        "personal:travel:3f2a91": "2026-12-09T10:12:00Z"
-      }
-    }
+      "endsAt": "2026-12-14", // exclusive
+      "completions": {
+        // taskId -> ISO timestamp
+        "personal:travel:3f2a91": "2026-12-09T10:12:00Z",
+      },
+    },
   ],
   "lastCheckinAt": "2026-12-12T09:01:00Z",
-  "snapshots": {                       // last known state of bridged sources
-    "pending": { "syncedAt": "2026-12-12T09:00:40Z", "doneIds": ["abc123def45.10"] }
-  }
+  "snapshots": {
+    // last known state of bridged sources
+    "pending": { "syncedAt": "2026-12-12T09:00:40Z", "doneIds": ["abc123def45.10"] },
+  },
 }
 ```
 
@@ -149,16 +150,16 @@ The home directory can be overridden with the `RIVER_HOME` env var. Tests rely o
 
 ```ts
 interface Task {
-  id: string;            // `${sourceId}:${ref}`
-  ref: string;           // source-native id (see below)
+  id: string; // `${sourceId}:${ref}`
+  ref: string; // source-native id (see below)
   sourceId: string;
-  project: string;       // display name (top-level grouping)
-  group?: string;        // optional sub-grouping inside a project
+  project: string; // display name (top-level grouping)
+  group?: string; // optional sub-grouping inside a project
   text: string;
-  notes?: string;        // extra paragraphs under the task, shown on pick
+  notes?: string; // extra paragraphs under the task, shown on pick
   done: boolean;
-  priority?: 1 | 2 | 3;  // 1 = highest
-  due?: string;          // YYYY-MM-DD
+  priority?: 1 | 2 | 3; // 1 = highest
+  due?: string; // YYYY-MM-DD
 }
 ```
 
@@ -199,10 +200,12 @@ A tracked file follows these rules:
 
 ```markdown
 ## travel
+
 - [ ] Book hotel in Lisbon !1 due:2026-12-13
 - [x] Pay deposit
 
 ## career
+
 - [ ] Prep for interview !2
 - [ ] Update portfolio
 ```
@@ -217,19 +220,19 @@ guesses.
 The reference test source is a real task doc. Its link lives only in the local
 config and is never committed. Its structure defines the parsing rules:
 
-| Doc element | River concept |
-|---|---|
-| `#` heading | ignored (doc title) |
-| `##` heading (`Work`, `Side projects`, `Career`) | **project** |
-| `###` heading (`1. Website launch — urgente (2/10)`) | **group** inside the project |
+| Doc element                                          | River concept                     |
+| ---------------------------------------------------- | --------------------------------- |
+| `#` heading                                          | ignored (doc title)               |
+| `##` heading (`Work`, `Side projects`, `Career`)     | **project**                       |
+| `###` heading (`1. Website launch — urgente (2/10)`) | **group** inside the project      |
 | Checklist item (`listItem` in a `kind='check'` list) | **task**; `checked='true'` → done |
-| Extra paragraphs inside a checklist item | task `notes` |
-| Plain paragraphs, the byline, non-check lists | ignored |
+| Extra paragraphs inside a checklist item             | task `notes`                      |
+| Plain paragraphs, the byline, non-check lists        | ignored                           |
 
 Parsing rules for the `###` heading text:
 
 - The leading number (`1.`) is dropped from the group name.
-- A priority word after ` — ` sets the priority of every task in the group:
+- A priority word after `—` sets the priority of every task in the group:
   `urgente`/`urgent` → 1, `alta`/`high` → 2, `média`/`media`/`medium` → 3.
 - A trailing `(n/m)` count is treated as **display text and ignored**. River
   computes progress from the checkboxes (see open question 4).
@@ -259,14 +262,16 @@ returns a `writeBack` block that the agent must apply with its Claude Docs
 
 ```jsonc
 {
-  "writeBack": [{
-    "sourceId": "pending",
-    "tool": "claude-docs.update",
-    "docUrl": "https://claude.ai/artifact/<doc-id>",
-    "nodeId": "0000aaaa-1111",
-    "baseRev": 70,
-    "changes": [{ "blockId": "abc123def45.42", "checked": true }]
-  }]
+  "writeBack": [
+    {
+      "sourceId": "pending",
+      "tool": "claude-docs.update",
+      "docUrl": "https://claude.ai/artifact/<doc-id>",
+      "nodeId": "0000aaaa-1111",
+      "baseRev": 70,
+      "changes": [{ "blockId": "abc123def45.42", "checked": true }],
+    },
+  ],
 }
 ```
 
@@ -284,9 +289,9 @@ counted as completed at the sync time.
 interface SourceAdapter {
   type: string;
   mode: "direct" | "bridged";
-  validate(config: unknown): Promise<void>;     // throws a user-readable error
-  listTasks(): Promise<Task[]>;                 // bridged: from the last snapshot
-  ingest?(snapshot: unknown): Promise<Task[]>;  // bridged only
+  validate(config: unknown): Promise<void>; // throws a user-readable error
+  listTasks(): Promise<Task[]>; // bridged: from the last snapshot
+  ingest?(snapshot: unknown): Promise<Task[]>; // bridged only
   setDone(taskIds: string[], done: boolean): Promise<WriteBack | void>;
 }
 ```
@@ -343,15 +348,15 @@ before replying, and report failures with `river_update_tasks`.
 
 ### 6.2 Tools
 
-| Tool | Input | Behavior |
-|---|---|---|
-| `river_setup` | `{ language? }` | Onboarding. Asks for sources (paths) and the cycle length through elicitation, then validates and saves the config. Can run again to reconfigure. |
-| `river_checkin` | `{ language, scope?: "today" \| "week" }` | Main flow (§7). If no config exists, redirects to the setup flow first. If a bridged source has no snapshot from the last 10 minutes, returns `needsSync` instead. |
-| `river_sync_source` | `{ sourceId, snapshot }` | Bridged sources only. Parses the snapshot (§4.2), stores it, detects completions since the previous snapshot. Returns a short summary (tasks found per project, parse warnings). |
-| `river_update_tasks` | `{ taskIds: string[], done: boolean, writeBackFailed?: boolean }` | Marks tasks done or undone. Direct sources are written immediately; bridged sources return `writeBack`. Also the fallback when elicitation is unavailable. |
-| `river_pick_task` | `{ taskId }` | Returns the full context of the chosen task so the agent can start working on it. Fallback for the final selection. |
-| `river_set_cycle` | `{ lengthDays, restartNow?: boolean }` | Changes the cycle length. With `restartNow`, a new cycle starts today. |
-| `river_status` | `{ language }` | Read-only: banner + progress + priorities, with no interaction. |
+| Tool                 | Input                                                             | Behavior                                                                                                                                                                         |
+| -------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `river_setup`        | `{ language? }`                                                   | Onboarding. Asks for sources (paths) and the cycle length through elicitation, then validates and saves the config. Can run again to reconfigure.                                |
+| `river_checkin`      | `{ language, scope?: "today" \| "week" }`                         | Main flow (§7). If no config exists, redirects to the setup flow first. If a bridged source has no snapshot from the last 10 minutes, returns `needsSync` instead.               |
+| `river_sync_source`  | `{ sourceId, snapshot }`                                          | Bridged sources only. Parses the snapshot (§4.2), stores it, detects completions since the previous snapshot. Returns a short summary (tasks found per project, parse warnings). |
+| `river_update_tasks` | `{ taskIds: string[], done: boolean, writeBackFailed?: boolean }` | Marks tasks done or undone. Direct sources are written immediately; bridged sources return `writeBack`. Also the fallback when elicitation is unavailable.                       |
+| `river_pick_task`    | `{ taskId }`                                                      | Returns the full context of the chosen task so the agent can start working on it. Fallback for the final selection.                                                              |
+| `river_set_cycle`    | `{ lengthDays, restartNow?: boolean }`                            | Changes the cycle length. With `restartNow`, a new cycle starts today.                                                                                                           |
+| `river_status`       | `{ language }`                                                    | Read-only: banner + progress + priorities, with no interaction.                                                                                                                  |
 
 All tool output is plain text (Unicode, no ANSI colors), so it renders the same
 in every client.
@@ -507,28 +512,28 @@ The same rule as the server instructions, written so it can be pasted into
 
 ## 12. Backlog (MVP)
 
-| ID | Story | Acceptance criteria |
-|---|---|---|
-| RO-01 | Project scaffold | TS + SDK + vitest + eslint/prettier; `npm test` and `npm run build` pass; the server starts over stdio and lists zero tools. |
-| RO-02 | Config & state store | Reads and writes under `RIVER_HOME`; creates the directory; versioned schema validated with zod; a corrupt file produces a readable error and is never overwritten. |
-| RO-03 | i18n | `t(key, lang, vars)` with `en` and `pt-BR`; a test fails if a key is missing in either locale. |
-| RO-04 | Markdown parser | Parses projects, tasks, `!n` and `due:` per §4.1; Inbox rule; tested with fixtures. |
-| RO-05 | Markdown write-back | Toggles only the target line; the rest of the file is byte-identical; returns an error if the line is missing. |
-| RO-06 | Cycle engine | Rollover over multiple elapsed cycles; custom lengths; uses an injectable clock; tested at boundaries. |
-| RO-07 | Progress & priorities | Formulas and sort order from §5; unit tests. |
-| RO-08 | Renderer | Banner, bars and lists from §9; snapshot tests; Unicode only. |
-| RO-09 | `river_status` | Read-only end-to-end output; integration test with a fixture file. |
-| RO-10 | `river_setup` | Elicitation flow plus the fallback; validation errors are localized. |
-| RO-11 | `river_checkin` | Full flow from §7 with elicitation, plus the fallback text. |
-| RO-12 | `river_update_tasks`, `river_pick_task`, `river_set_cycle` | Per §6.2. |
-| RO-13 | Server instructions + `/river` prompt | Per §6.1 and §6.3. |
-| RO-14 | Claude Code adapter | Plugin manifest + hook; table-driven regex tests that include the negative cases from §10.1. |
-| RO-15 | Rules snippet + README | Install guides for Claude Code, Cursor, VS Code and Codex CLI; demo GIF of a check-in. |
-| RO-16 | Elicitation spike | A throwaway tool that elicits a multi-select list in Claude Code; findings (what renders, limits) recorded in `docs/notes/elicitation.md`. Not merged into `src/`. |
-| RO-17 | Claude Docs parser | Parses a view XML snapshot per §4.2 (projects, groups, priority words, `(até DD/MM)`, notes, checked state); ignores heading counts; fails loudly on unknown structure; tests with a synthetic fixture. |
-| RO-18 | `river_sync_source` + `needsSync` | Stores snapshots; detects completions between snapshots; `river_checkin` returns `needsSync` for stale bridged sources. |
-| RO-19 | Bridged write-back | `river_update_tasks` returns `writeBack` for bridged tasks; `writeBackFailed` rolls the completion back. Manually verified against the reference doc. |
-| RO-20 | Evening recap | Per §7; uses the injectable clock; snapshot tests for morning, afternoon and evening output. |
+| ID    | Story                                                      | Acceptance criteria                                                                                                                                                                                     |
+| ----- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RO-01 | Project scaffold                                           | TS + SDK + vitest + eslint/prettier; `npm test` and `npm run build` pass; the server starts over stdio and completes the MCP handshake.                                                                 |
+| RO-02 | Config & state store                                       | Reads and writes under `RIVER_HOME`; creates the directory; versioned schema validated with zod; a corrupt file produces a readable error and is never overwritten.                                     |
+| RO-03 | i18n                                                       | `t(key, lang, vars)` with `en` and `pt-BR`; a test fails if a key is missing in either locale.                                                                                                          |
+| RO-04 | Markdown parser                                            | Parses projects, tasks, `!n` and `due:` per §4.1; Inbox rule; tested with fixtures.                                                                                                                     |
+| RO-05 | Markdown write-back                                        | Toggles only the target line; the rest of the file is byte-identical; returns an error if the line is missing.                                                                                          |
+| RO-06 | Cycle engine                                               | Rollover over multiple elapsed cycles; custom lengths; uses an injectable clock; tested at boundaries.                                                                                                  |
+| RO-07 | Progress & priorities                                      | Formulas and sort order from §5; unit tests.                                                                                                                                                            |
+| RO-08 | Renderer                                                   | Banner, bars and lists from §9; snapshot tests; Unicode only.                                                                                                                                           |
+| RO-09 | `river_status`                                             | Read-only end-to-end output; integration test with a fixture file.                                                                                                                                      |
+| RO-10 | `river_setup`                                              | Elicitation flow plus the fallback; validation errors are localized.                                                                                                                                    |
+| RO-11 | `river_checkin`                                            | Full flow from §7 with elicitation, plus the fallback text.                                                                                                                                             |
+| RO-12 | `river_update_tasks`, `river_pick_task`, `river_set_cycle` | Per §6.2.                                                                                                                                                                                               |
+| RO-13 | Server instructions + `/river` prompt                      | Per §6.1 and §6.3.                                                                                                                                                                                      |
+| RO-14 | Claude Code adapter                                        | Plugin manifest + hook; table-driven regex tests that include the negative cases from §10.1.                                                                                                            |
+| RO-15 | Rules snippet + README                                     | Install guides for Claude Code, Cursor, VS Code and Codex CLI; demo GIF of a check-in.                                                                                                                  |
+| RO-16 | Elicitation spike                                          | A throwaway tool that elicits a multi-select list in Claude Code; findings (what renders, limits) recorded in `docs/notes/elicitation.md`. Not merged into `src/`.                                      |
+| RO-17 | Claude Docs parser                                         | Parses a view XML snapshot per §4.2 (projects, groups, priority words, `(até DD/MM)`, notes, checked state); ignores heading counts; fails loudly on unknown structure; tests with a synthetic fixture. |
+| RO-18 | `river_sync_source` + `needsSync`                          | Stores snapshots; detects completions between snapshots; `river_checkin` returns `needsSync` for stale bridged sources.                                                                                 |
+| RO-19 | Bridged write-back                                         | `river_update_tasks` returns `writeBack` for bridged tasks; `writeBackFailed` rolls the completion back. Manually verified against the reference doc.                                                   |
+| RO-20 | Evening recap                                              | Per §7; uses the injectable clock; snapshot tests for morning, afternoon and evening output.                                                                                                            |
 
 Suggested order, with the reference Claude Doc as the first real source:
 
@@ -544,13 +549,13 @@ Each story is one pull request.
 
 ## 13. Decisions
 
-| Date | Decision |
-|---|---|
+| Date       | Decision                                                                           |
+| ---------- | ---------------------------------------------------------------------------------- |
 | 2026-12-12 | Test elicitation multi-select in Claude Code before building the check-in (RO-16). |
-| 2026-12-12 | Evening check-ins show a recap of the day instead of priorities (§7). |
-| 2026-12-12 | Publish as the scoped package `@erikacarvalh0/river-organizer`. |
-| 2026-12-12 | The MVP's first real source is a Claude Doc, read through the agent (§4.2). |
-| 2026-12-12 | Claude implements and opens PRs; Erika reviews and merges. |
+| 2026-12-12 | Evening check-ins show a recap of the day instead of priorities (§7).              |
+| 2026-12-12 | Publish as the scoped package `@erikacarvalh0/river-organizer`.                    |
+| 2026-12-12 | The MVP's first real source is a Claude Doc, read through the agent (§4.2).        |
+| 2026-12-12 | Claude implements and opens PRs; Erika reviews and merges.                         |
 
 ## 14. Open questions
 
