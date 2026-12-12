@@ -3,9 +3,10 @@ export {
   type Config,
   configSchema,
   emptyState,
+  type IssueKey,
   SCHEMA_VERSION,
   type Source,
   type State,
   stateSchema,
 } from "./schema.js";
-export { Store, StoreError, type StoreErrorCode } from "./store.js";
+export { Store, StoreError, type StoreErrorCode, type StoreErrorDetails } from "./store.js";

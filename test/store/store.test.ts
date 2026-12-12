@@ -2,6 +2,7 @@ import { mkdtemp, readdir, readFile, rm, stat, writeFile, mkdir } from "node:fs/
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { z } from "zod";
 import { type Config, emptyState, type State, Store, StoreError } from "../../src/store/index.js";
 
 const validConfig: Config = {
@@ -88,7 +89,9 @@ describe("Store: config", () => {
   it("rejects invalid JSON with the file path", async () => {
     await writeRaw("config.json", "{ nope");
     const error = await expectStoreError(store.loadConfig(), "invalid_json");
+    expect(error.file).toBe(store.configPath);
     expect(error.message).toContain(store.configPath);
+    expect(error.details.syntaxError).toBeTruthy();
   });
 
   it("names the invalid field", async () => {
@@ -98,6 +101,9 @@ describe("Store: config", () => {
     );
     const error = await expectStoreError(store.loadConfig(), "invalid_schema");
     expect(error.message).toContain("cycle.lengthDays");
+    expect(error.details.issues).toMatchObject([
+      { code: "too_small", path: ["cycle", "lengthDays"], minimum: 1 },
+    ]);
   });
 
   it("rejects duplicate source ids", async () => {
@@ -108,6 +114,22 @@ describe("Store: config", () => {
     await writeRaw("config.json", JSON.stringify(dup));
     const error = await expectStoreError(store.loadConfig(), "invalid_schema");
     expect(error.message).toContain('duplicate source id "personal"');
+    expect(error.details.issues).toMatchObject([
+      {
+        code: "custom",
+        path: ["sources", 1, "id"],
+        params: { key: "duplicate_source_id", id: "personal" },
+      },
+    ]);
+  });
+
+  it("keys an invalid source id", async () => {
+    const bad = { ...validConfig, sources: [{ ...validConfig.sources[0], id: "My Tasks" }] };
+    await writeRaw("config.json", JSON.stringify(bad));
+    const error = await expectStoreError(store.loadConfig(), "invalid_schema");
+    expect(error.details.issues).toMatchObject([
+      { path: ["sources", 0, "id"], params: { key: "invalid_source_id" } },
+    ]);
   });
 
   it("rejects a claude-doc source that is not a claude.ai artifact link", async () => {
@@ -116,13 +138,17 @@ describe("Store: config", () => {
       sources: [{ id: "doc", type: "claude-doc", url: "https://example.com/doc" }],
     };
     await writeRaw("config.json", JSON.stringify(bad));
-    await expectStoreError(store.loadConfig(), "invalid_schema");
+    const error = await expectStoreError(store.loadConfig(), "invalid_schema");
+    expect(error.details.issues).toMatchObject([
+      { path: ["sources", 0, "url"], params: { key: "not_claude_artifact" } },
+    ]);
   });
 
   it("rejects a config from a newer schema version", async () => {
     await writeRaw("config.json", JSON.stringify({ ...validConfig, version: 2 }));
     const error = await expectStoreError(store.loadConfig(), "unsupported_version");
     expect(error.message).toContain("Update river-organizer");
+    expect(error.details).toEqual({ foundVersion: 2, supportedVersion: 1 });
   });
 
   it("never overwrites a corrupt file", async () => {
@@ -131,10 +157,23 @@ describe("Store: config", () => {
     expect(await readFile(store.configPath, "utf8")).toBe("{ nope");
   });
 
-  it("refuses to save an invalid config", async () => {
+  it("refuses to save an invalid config with the same error shape", async () => {
     const invalid = { ...validConfig, language: "fr" } as unknown as Config;
-    await expect(store.saveConfig(invalid)).rejects.toThrow();
+    const error = await expectStoreError(store.saveConfig(invalid), "invalid_schema");
+    expect(error.details.issues).toMatchObject([{ code: "invalid_value", path: ["language"] }]);
     expect(await store.loadConfig()).toBeNull();
+  });
+
+  it("keeps issues that can be re-localized later (groundwork for RO-03)", async () => {
+    await writeRaw(
+      "config.json",
+      JSON.stringify({ ...validConfig, cycle: { lengthDays: 0, startedAt: "2026-12-07" } }),
+    );
+    const error = await expectStoreError(store.loadConfig(), "invalid_schema");
+    const [issue] = error.details.issues ?? [];
+    const localized = z.locales.ptBR().localeError(issue as never);
+    const text = typeof localized === "string" ? localized : localized?.message;
+    expect(text).toMatch(/^Pequeno demais/);
   });
 });
 

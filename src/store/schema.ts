@@ -5,9 +5,22 @@ export const SCHEMA_VERSION = 1;
 const isoDate = z.iso.date();
 const isoDateTime = z.iso.datetime();
 
+/**
+ * Keys of the custom validation issues raised here. Each custom issue carries
+ * `params.key` (plus its variables) so the message can be translated later.
+ */
+export type IssueKey = "invalid_source_id" | "not_claude_artifact" | "duplicate_source_id";
+
+function keyed(key: IssueKey, message: string) {
+  return { message, params: { key } };
+}
+
 const sourceId = z
   .string()
-  .regex(/^[a-z0-9][a-z0-9-]*$/, "use lowercase letters, digits and dashes");
+  .refine(
+    (id) => /^[a-z0-9][a-z0-9-]*$/.test(id),
+    keyed("invalid_source_id", "use lowercase letters, digits and dashes"),
+  );
 
 const markdownSource = z.object({
   id: sourceId,
@@ -20,7 +33,10 @@ const claudeDocSource = z.object({
   type: z.literal("claude-doc"),
   url: z
     .url()
-    .regex(/^https:\/\/claude\.ai\/(code\/)?artifact\//, "must be a claude.ai artifact link"),
+    .refine(
+      (url) => /^https:\/\/claude\.ai\/(code\/)?artifact\//.test(url),
+      keyed("not_claude_artifact", "must be a claude.ai artifact link"),
+    ),
 });
 
 export const sourceSchema = z.discriminatedUnion("type", [markdownSource, claudeDocSource]);
@@ -43,6 +59,7 @@ export const configSchema = z
           code: "custom",
           path: ["sources", index, "id"],
           message: `duplicate source id "${source.id}"`,
+          params: { key: "duplicate_source_id" satisfies IssueKey, id: source.id },
         });
       }
       seen.add(source.id);
