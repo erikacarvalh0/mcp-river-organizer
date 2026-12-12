@@ -9,8 +9,13 @@ const isoDateTime = z.iso.datetime();
  * Keys of the custom validation issues raised here. Each custom issue carries
  * `params.key` (plus its variables) so the message can be translated later.
  */
-export type IssueKey =
-  "invalid_source_id" | "duplicate_source_id" | "write_back_required" | "write_back_url_only";
+export const ISSUE_KEYS = [
+  "invalid_source_id",
+  "duplicate_source_id",
+  "write_back_required",
+  "write_back_url_only",
+] as const;
+export type IssueKey = (typeof ISSUE_KEYS)[number];
 
 function keyed(key: IssueKey, message: string) {
   return { message, params: { key } };
