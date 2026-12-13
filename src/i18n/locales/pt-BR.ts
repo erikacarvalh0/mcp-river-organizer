@@ -107,4 +107,5 @@ export const ptBR: Record<MessageKey, Message> = {
     one: "Um novo ciclo de 1 dia começou hoje e vai até {ends}.",
     other: "Um novo ciclo de {count} dias começou hoje e vai até {ends}.",
   },
+  "prompt.river": "Faça meu check-in do River.",
 };

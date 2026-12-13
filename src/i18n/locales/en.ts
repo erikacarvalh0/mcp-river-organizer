@@ -106,6 +106,7 @@ export const en = {
     one: "A new 1-day cycle started today and runs until {ends}.",
     other: "A new {count}-day cycle started today and runs until {ends}.",
   },
+  "prompt.river": "Run my River check-in.",
 } satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof en;

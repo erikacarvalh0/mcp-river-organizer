@@ -1,5 +1,7 @@
 import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { SERVER_INSTRUCTIONS } from "./instructions.js";
+import { registerRiverPrompt } from "./prompts/river.js";
 import { type Clock, systemClock } from "./services/index.js";
 import { riverHome, Store } from "./store/index.js";
 import {
@@ -27,9 +29,12 @@ export interface ServerOptions {
   fetch?: UrlOriginOptions;
 }
 
-/** Builds the MCP server. Tools, prompts and instructions are registered here as stories land. */
+/** Builds the MCP server with its instructions, tools and prompt. */
 export function createServer(options: ServerOptions = {}): McpServer {
-  const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
+  const server = new McpServer(
+    { name: SERVER_NAME, version: SERVER_VERSION },
+    { instructions: SERVER_INSTRUCTIONS },
+  );
   const context: ToolContext = {
     store: new Store(options.home ?? riverHome()),
     clock: options.clock ?? systemClock,
@@ -40,5 +45,6 @@ export function createServer(options: ServerOptions = {}): McpServer {
   registerUpdateTasks(server, context, options.fetch);
   registerPickTask(server, context, options.fetch);
   registerSetCycle(server, context);
+  registerRiverPrompt(server);
   return server;
 }
