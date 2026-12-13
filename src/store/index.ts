@@ -1,4 +1,4 @@
-export { CONFIG_FILE, expandHome, riverHome, STATE_FILE } from "./paths.js";
+export { CONFIG_FILE, expandHome, riverHome, SNAPSHOTS_DIR, STATE_FILE } from "./paths.js";
 export {
   type Config,
   type CycleRecord,
@@ -7,6 +7,7 @@ export {
   ISSUE_KEYS,
   type IssueKey,
   type Origin,
+  type Snapshot,
   originSchema,
   SCHEMA_VERSION,
   type Source,

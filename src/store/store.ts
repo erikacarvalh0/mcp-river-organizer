@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { CONFIG_FILE, STATE_FILE } from "./paths.js";
+import { CONFIG_FILE, SNAPSHOTS_DIR, STATE_FILE } from "./paths.js";
 import {
   type Config,
   configSchema,
@@ -84,6 +84,34 @@ export class Store {
     await this.save(this.statePath, stateSchema, state);
   }
 
+  get snapshotsDir(): string {
+    return join(this.home, SNAPSHOTS_DIR);
+  }
+
+  /** Where the content of a url or inline source's last snapshot is kept. */
+  snapshotPath(sourceId: string): string {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(sourceId))
+      throw new RangeError(`Invalid source id: ${sourceId}`);
+    return join(this.snapshotsDir, `${sourceId}.md`);
+  }
+
+  /** The last snapshot's Markdown, or `null` if the source was never synced. */
+  async loadSnapshot(sourceId: string): Promise<string | null> {
+    try {
+      return await readFile(this.snapshotPath(sourceId), "utf8");
+    } catch (error) {
+      if (isNotFound(error)) return null;
+      throw error;
+    }
+  }
+
+  /** Writes a snapshot atomically, readable by the user only. */
+  async saveSnapshot(sourceId: string, content: string): Promise<void> {
+    const file = this.snapshotPath(sourceId);
+    await mkdir(this.snapshotsDir, { recursive: true, mode: 0o700 });
+    await writeAtomic(file, content);
+  }
+
   private async load<T>(file: string, schema: z.ZodType<T>): Promise<T | null> {
     let raw: string;
     try {
@@ -101,10 +129,14 @@ export class Store {
 
     const valid = validate(file, schema, value);
     await mkdir(this.home, { recursive: true, mode: 0o700 });
-    const temp = `${file}.${process.pid}.${Date.now()}.tmp`;
-    await writeFile(temp, `${JSON.stringify(valid, null, 2)}\n`, { mode: 0o600 });
-    await rename(temp, file);
+    await writeAtomic(file, `${JSON.stringify(valid, null, 2)}\n`);
   }
+}
+
+async function writeAtomic(file: string, content: string): Promise<void> {
+  const temp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  await writeFile(temp, content, { mode: 0o600 });
+  await rename(temp, file);
 }
 
 function parse<T>(file: string, raw: string, schema: z.ZodType<T>): T {

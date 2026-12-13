@@ -31,6 +31,29 @@ export const en = {
   "render.overdue": "overdue",
   "render.due_today": "due today",
   "render.due": "due {date}",
+  "error.not_set_up": "River isn't set up yet. Run river_setup first.",
+  "error.unknown_source": 'There is no source "{id}" in the config.',
+  "error.not_syncable": 'Source "{id}" is a file: River reads it directly, so it needs no sync.',
+  "error.inline_missing":
+    'The pasted list of source "{id}" is missing. Run river_setup again and paste it.',
+  "sync.saved": {
+    one: "Synced {id}: 1 task (done: {done}).",
+    other: "Synced {id}: {count} tasks (done: {done}).",
+  },
+  "sync.completed": {
+    one: "Done since the last sync (1):",
+    other: "Done since the last sync ({count}):",
+  },
+  "sync.reopened": {
+    one: "Open again (1):",
+    other: "Open again ({count}):",
+  },
+  "sync.warnings": "Warnings:",
+  "sync.drift": {
+    one: "Not synced: {id} now has 1 task, against {previous} last time (a change of more than 30%). River kept the previous copy. Check with the user that the content is complete, then call river_sync_source again with confirm: true.",
+    other:
+      "Not synced: {id} now has {count} tasks, against {previous} last time (a change of more than 30%). River kept the previous copy. Check with the user that the content is complete, then call river_sync_source again with confirm: true.",
+  },
 } satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof en;

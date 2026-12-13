@@ -7,3 +7,4 @@ export {
   urlOrigin,
   type UrlOriginOptions,
 } from "./url.js";
+export { InlineMissingError, inlineOrigin } from "./inline.js";

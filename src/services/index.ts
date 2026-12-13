@@ -28,3 +28,13 @@ export {
   reconcileCompletions,
   todaysPriorities,
 } from "./progress.js";
+export {
+  contentHash,
+  DRIFT_THRESHOLD,
+  isDrift,
+  isFresh,
+  SNAPSHOT_MAX_AGE_MS,
+  type SyncInput,
+  type SyncResult,
+  syncSnapshot,
+} from "./sync.js";

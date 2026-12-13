@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 
 export const CONFIG_FILE = "config.json";
 export const STATE_FILE = "state.json";
+export const SNAPSHOTS_DIR = "snapshots";
 
 /** Expands a leading `~` to the user's home directory. */
 export function expandHome(path: string): string {
