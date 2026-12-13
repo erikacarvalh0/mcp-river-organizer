@@ -279,7 +279,8 @@ no list. Real task content is personal and is never committed.
 ### 4.3 Writing "done" back
 
 - **file:** River toggles `[ ]` ↔ `[x]` on the task's line and keeps the rest of
-  the file byte-for-byte. If that line no longer holds the task (the file
+  the file byte-for-byte, writing in place so the file keeps its permissions. It
+  only edits files that are valid UTF-8. If that line no longer holds the task (the file
   changed), the tool returns a clear error. It never guesses. A task without a
   checkbox (plain bullet) is marked in `localDone` instead.
 - **url with `writeBack: "agent"`:** River records the completion and checks the
@@ -337,8 +338,10 @@ type ReadResult = { content: string; via: "file" | "fetch" | "inline" } | { need
 interface Origin {
   kind: "file" | "url" | "inline";
   read(): Promise<ReadResult>;
-  writeDone(tasks: Task[], done: boolean): Promise<WriteBack | void>;
 }
+
+// Writing "done" back, for every origin (§4.3): src/services/update.ts
+function updateTasks(input: UpdateInput): Promise<UpdateResult>; // state, changes, problems, writeBack
 
 function parseList(markdown: string, sourceId: string, cycleStart: string): ParseResult; // tasks + warnings
 ```

@@ -78,7 +78,9 @@ export const en = {
     "Apply these changes to the sources now, with your own tools: check or uncheck each item exactly as listed. If a change fails, call river_update_tasks again with the same taskIds and done, plus writeBackFailed: true.",
   "task.unknown_task":
     "{id}: there is no task with this id. Call river_status for the current list.",
-  "task.file_pending": "marking tasks in files comes in a later version",
+  "task.file_changed":
+    "the file changed since River read it, or is gone. Call river_status, then retry",
+  "task.file_encoding": "River only edits UTF-8 files, so it left this one alone",
   "task.done_in_source": "it is checked in the source, so River can't reopen it",
   "task.snapshot_changed": "River's copy of the source changed. Sync it again, then retry",
   "context.title": "Let's work on:",

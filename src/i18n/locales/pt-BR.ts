@@ -79,7 +79,9 @@ export const ptBR: Record<MessageKey, Message> = {
     "Aplique estas mudanças nas fontes agora, com as suas ferramentas: marque ou desmarque cada item exatamente como listado. Se uma mudança falhar, chame river_update_tasks de novo com os mesmos taskIds e done, mais writeBackFailed: true.",
   "task.unknown_task":
     "{id}: não existe tarefa com este id. Chame river_status para ver a lista atual.",
-  "task.file_pending": "marcar tarefas em arquivos chega numa versão futura",
+  "task.file_changed":
+    "o arquivo mudou desde que o River leu, ou sumiu. Chame river_status e tente de novo",
+  "task.file_encoding": "o River só edita arquivos UTF-8, então não mexeu neste",
   "task.done_in_source": "ela está marcada na fonte, então o River não consegue reabrir",
   "task.snapshot_changed": "a cópia da fonte no River mudou. Sincronize de novo e tente outra vez",
   "context.title": "Bora trabalhar em:",
