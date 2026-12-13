@@ -73,3 +73,10 @@ describe("river prompt", () => {
     await client.close();
   });
 });
+
+describe("rules snippet", () => {
+  it("repeats the server instructions word for word", () => {
+    const snippet = readFileSync(new URL("../adapters/rules/AGENTS.md", import.meta.url), "utf8");
+    expect(snippet).toContain(`\n\n${SERVER_INSTRUCTIONS}\n`);
+  });
+});
