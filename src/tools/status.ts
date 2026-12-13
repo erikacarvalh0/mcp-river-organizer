@@ -1,16 +1,16 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { type Lang, t } from "../i18n/index.js";
-import { renderHeader, renderPriorities, renderProgress } from "../render/index.js";
+import { renderHeader, renderProgress } from "../render/index.js";
 import {
   type Collected,
   collectTasks,
   projectProgress,
   type SourceProblem,
   today,
-  todaysPriorities,
 } from "../services/index.js";
 import type { UrlOriginOptions } from "../sources/index.js";
+import { agendaSections, plannedLine } from "./agenda.js";
 import { errorResult, textResult, type ToolContext, toolLanguage } from "./context.js";
 
 export const languageInput = z
@@ -66,11 +66,13 @@ export function needsSyncText(collected: Collected, lang: Lang): string {
 
 function renderStatus(collected: Collected, context: ToolContext, lang: Lang): string {
   const { tasks, state, problems } = collected;
-  const day = today(context.clock);
+  const { clock } = context;
+  const planned = plannedLine(tasks, state, clock, lang);
   const sections = [
-    renderHeader(context.clock, state.cycles.at(-1)!, day, lang),
+    renderHeader(clock, state.cycles.at(-1)!, today(clock), lang),
+    ...(planned ? [planned] : []),
     renderProgress(projectProgress(tasks, state), lang),
-    renderPriorities(todaysPriorities(tasks, state, day), lang),
+    ...agendaSections(tasks, state, clock, lang),
   ];
   if (problems.length > 0) sections.push(renderProblems(problems, lang));
   return sections.join("\n\n");

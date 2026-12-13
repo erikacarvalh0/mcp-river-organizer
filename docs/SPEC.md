@@ -141,9 +141,13 @@ The home directory can be overridden with the `RIVER_HOME` env var. Tests rely o
         // taskId -> ISO timestamp
         "notes:3f2a91c0": "2026-12-09T10:12:00Z",
       },
+      // done when River first read their source: in progress, not in the recap
+      "preexisting": ["notes:77ab01c3"],
     },
   ],
   "lastCheckinAt": "2026-12-12T09:01:00Z",
+  "seenSources": ["notes", "pending"], // read at least once
+  "plannedTask": { "taskId": "pending:7c1e09ab", "date": "2026-12-13" }, // from an evening check-in
   "snapshots": {
     // last content River parsed for url and inline origins
     "pending": {
@@ -492,6 +496,14 @@ recap: tasks completed today (grouped by project), then the top 3 priorities
 for tomorrow. Elicit #1 stays ("anything else done today?"). Elicit #2 becomes
 "Want to pick tomorrow's first task?" and the choice is shown at the top of the
 next morning check-in.
+
+- `river_status` shows the same recap in the evening, and `scope` is ignored
+  then.
+- "Completed today" means a completion recorded today in the local time zone.
+  Tasks that were already done when River first read their source are left
+  out (they count in progress, but River can't tell when they were done). A
+  task checked in a file after that first read counts at the next check-in.
+- The planned task is shown on that day, before 18:00, until it is done.
 
 ```
  Good evening! Today you finished 3 tasks:

@@ -1,0 +1,39 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`check-in by time of day > renders the afternoon check-in 1`] = `
+" Good afternoon! Here's your cycle (day 3 of 7):
+
+ ◐ website   █████████████░░░░░░░   67%
+ ◐ travel    ██████████░░░░░░░░░░   50%
+
+ Today's priorities
+  1. [website] Deploy to production   !1
+  2. [travel] Renew the passport"
+`;
+
+exports[`check-in by time of day > renders the evening check-in 1`] = `
+" Good evening! Here's your cycle (day 3 of 7):
+
+ ◐ website   █████████████░░░░░░░   67%
+ ◐ travel    ██████████░░░░░░░░░░   50%
+
+ Today you finished 3 tasks:
+  website   ✓ Fix the contact form validation
+            ✓ Update the sitemap
+  travel    ✓ Book hotel in Lisbon
+
+ Tomorrow's priorities
+  1. [website] Deploy to production   !1
+  2. [travel] Renew the passport"
+`;
+
+exports[`check-in by time of day > renders the morning check-in 1`] = `
+" Good morning! Here's your cycle (day 3 of 7):
+
+ ◐ website   █████████████░░░░░░░   67%
+ ◐ travel    ██████████░░░░░░░░░░   50%
+
+ Today's priorities
+  1. [website] Deploy to production   !1
+  2. [travel] Renew the passport"
+`;

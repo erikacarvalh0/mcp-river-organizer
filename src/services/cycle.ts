@@ -61,11 +61,19 @@ export function cycleDay(cycle: CycleRecord, today: string): { day: number; leng
 }
 
 /** Records that a task was completed at `at` (ISO timestamp), in the current cycle. */
-export function recordCompletion(state: State, taskId: string, at: string): State {
-  return updateCurrent(state, (cycle) => ({
-    ...cycle,
-    completions: { ...cycle.completions, [taskId]: at },
-  }));
+export function recordCompletion(
+  state: State,
+  taskId: string,
+  at: string,
+  preexisting = false,
+): State {
+  return updateCurrent(state, (cycle) => {
+    const next = { ...cycle, completions: { ...cycle.completions, [taskId]: at } };
+    if (preexisting && !cycle.preexisting?.includes(taskId)) {
+      next.preexisting = [...(cycle.preexisting ?? []), taskId];
+    }
+    return next;
+  });
 }
 
 /** Undoes a completion in the current cycle. Earlier cycles are history and stay as they are. */
@@ -75,7 +83,9 @@ export function removeCompletion(state: State, taskId: string): State {
   return updateCurrent(state, (cycle) => {
     const completions = { ...cycle.completions };
     delete completions[taskId];
-    return { ...cycle, completions };
+    const next = { ...cycle, completions };
+    if (cycle.preexisting) next.preexisting = cycle.preexisting.filter((id) => id !== taskId);
+    return next;
   });
 }
 

@@ -120,7 +120,8 @@ describe("river_status", () => {
     const evening = fixedClock("2026-12-09T22:00:00Z", "America/Sao_Paulo");
     const { text } = await status(undefined, evening);
     expect(body(text)).toMatch(/^\n Good evening! Here's your cycle \(day 3 of 7\):/);
-    expect(text).toContain(" Today's priorities");
+    expect(text).toContain(" Nothing finished today yet.");
+    expect(text).toContain(" Tomorrow's priorities");
   });
 
   it("saves the rolled cycle and the completions it found", async () => {

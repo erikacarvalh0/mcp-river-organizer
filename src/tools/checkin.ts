@@ -2,14 +2,9 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { type Lang, t } from "../i18n/index.js";
+import { renderHeader, renderProgress, renderTaskContext, taskLabel } from "../render/index.js";
 import {
-  renderHeader,
-  renderPriorities,
-  renderProgress,
-  renderTaskContext,
-  taskLabel,
-} from "../render/index.js";
-import {
+  addDays,
   collectTasks,
   projectProgress,
   todaysPriorities,
@@ -22,6 +17,7 @@ import type { Config, State } from "../store/index.js";
 import { errorResult, textResult, type ToolContext, toolLanguage } from "./context.js";
 import { runSetup } from "./setup.js";
 import { languageInput, needsSyncText, renderProblems } from "./status.js";
+import { agendaSections, isEvening, plannedLine } from "./agenda.js";
 import { updateSections, writeBackSection } from "./update-tasks.js";
 
 /** Most tasks offered in "Anything done?", in priority order. */
@@ -102,22 +98,30 @@ class Checkin {
     problems: Parameters<typeof renderProblems>[0],
   ): Promise<string> {
     let state: State = { ...initial, lastCheckinAt: this.now };
-    const lang = this.lang;
-    const header = renderHeader(this.context.clock, state.cycles.at(-1)!, this.day, lang);
+    const { lang, scope } = this;
+    const clock = this.context.clock;
+    const evening = isEvening(clock);
+    const tomorrow = addDays(this.day, 1);
+    const header = renderHeader(clock, state.cycles.at(-1)!, this.day, lang);
+    const planned = plannedLine(tasks, state, clock, lang);
+    const top = planned ? [header, planned] : [header];
     const before = renderProgress(projectProgress(tasks, state), lang);
-    const priorities = this.priorities(tasks, state);
+    const agenda = agendaSections(tasks, state, clock, lang, scope);
     const tail = problems.length > 0 ? [renderProblems(problems, lang)] : [];
     const open = todaysPriorities(tasks, state, this.day, MAX_DONE_OPTIONS).map((p) => p.task);
 
     try {
       if (open.length === 0) {
-        return [header, before, ` ${t("checkin.nothing_open", lang)}`, ...tail].join("\n\n");
+        const recap = evening ? agenda.slice(0, 1) : [];
+        return [...top, before, ...recap, ` ${t("checkin.nothing_open", lang)}`, ...tail].join(
+          "\n\n",
+        );
       }
-      if (!this.canElicit()) return this.fallback(header, before, priorities, tail, open);
+      if (!this.canElicit()) return this.fallback([...top, before, ...agenda], tail, open);
 
-      // 1. Anything done?
-      const doneIds = await this.askDone(open);
-      if (doneIds === undefined) return this.fallback(header, before, priorities, tail, open);
+      // 1. Anything done? (in the evening: anything else done today?)
+      const doneIds = await this.askDone(open, evening);
+      if (doneIds === undefined) return this.fallback([...top, before, ...agenda], tail, open);
       let update: UpdateResult | undefined;
       if (doneIds.length > 0) {
         update = await updateTasks({
@@ -133,14 +137,19 @@ class Checkin {
         tasks = update.tasks;
       }
 
-      // 2. Want to work on something now?
-      const candidates = todaysPriorities(tasks, state, this.day, PICK_OPTIONS).map((p) => p.task);
-      const picked = candidates.length > 0 ? await this.askPick(candidates) : undefined;
+      // 2. Want to work on something now? (in the evening: tomorrow's first task?)
+      const pickDay = evening ? tomorrow : this.day;
+      const candidates = todaysPriorities(tasks, state, pickDay, PICK_OPTIONS).map((p) => p.task);
+      const picked = candidates.length > 0 ? await this.askPick(candidates, evening) : undefined;
+      if (picked && evening)
+        state = { ...state, plannedTask: { taskId: picked.id, date: tomorrow } };
 
-      const sections = [header, renderProgress(projectProgress(tasks, state), lang)];
+      const sections = [...top, renderProgress(projectProgress(tasks, state), lang)];
       if (update) sections.push(...updateSections(update, lang));
-      sections.push(this.priorities(tasks, state), ...tail);
-      if (picked) {
+      sections.push(...agendaSections(tasks, state, clock, lang, scope), ...tail);
+      if (picked && evening) {
+        sections.push(` ${t("checkin.planned_saved", lang, { task: taskLabel(picked) })}`);
+      } else if (picked) {
         const source = this.config.sources.find((s) => s.id === picked.sourceId);
         sections.push(renderTaskContext(picked, source, lang));
       }
@@ -152,25 +161,14 @@ class Checkin {
     }
   }
 
-  private priorities(tasks: Task[], state: State): string {
-    if (this.scope === "week") {
-      return renderPriorities(
-        todaysPriorities(tasks, state, this.day, 10),
-        this.lang,
-        t("checkin.week_priorities", this.lang),
-      );
-    }
-    return renderPriorities(todaysPriorities(tasks, state, this.day), this.lang);
-  }
-
   private canElicit(): boolean {
     return this.server.server.getClientCapabilities()?.elicitation !== undefined;
   }
 
   /** The ids the user selected, `[]` for none, or `undefined` if the form failed. */
-  private async askDone(open: Task[]): Promise<string[] | undefined> {
+  private async askDone(open: Task[], evening: boolean): Promise<string[] | undefined> {
     const result = await this.elicit({
-      message: t("checkin.elicit_done", this.lang),
+      message: t(evening ? "checkin.elicit_done_evening" : "checkin.elicit_done", this.lang),
       requestedSchema: {
         type: "object",
         properties: {
@@ -191,9 +189,9 @@ class Checkin {
       : [];
   }
 
-  private async askPick(candidates: Task[]): Promise<Task | undefined> {
+  private async askPick(candidates: Task[], evening: boolean): Promise<Task | undefined> {
     const result = await this.elicit({
-      message: t("checkin.elicit_pick", this.lang),
+      message: t(evening ? "checkin.elicit_pick_evening" : "checkin.elicit_pick", this.lang),
       requestedSchema: {
         type: "object",
         properties: {
@@ -224,13 +222,7 @@ class Checkin {
   }
 
   /** Without forms: the numbered list, and instructions for the agent to ask instead (§7). */
-  private fallback(
-    header: string,
-    progress: string,
-    priorities: string,
-    tail: string[],
-    open: Task[],
-  ): string {
+  private fallback(head: string[], tail: string[], open: Task[]): string {
     const width = String(open.length).length;
     const list = [
       ` ${t("checkin.open_tasks", this.lang)}`,
@@ -241,13 +233,6 @@ class Checkin {
       null,
       2,
     );
-    return [
-      header,
-      progress,
-      priorities,
-      list,
-      ...tail,
-      `${t("checkin.fallback", this.lang)}\n\n${ids}`,
-    ].join("\n\n");
+    return [...head, list, ...tail, `${t("checkin.fallback", this.lang)}\n\n${ids}`].join("\n\n");
   }
 }
