@@ -210,11 +210,15 @@ parser (§4.2) for every origin.
 
 1. **Direct fetch.** River sends a `GET` (10 s timeout, max 2 MB, no cookies).
    It uses the body only when the response is `200` with a `text/plain` or
-   `text/markdown` content type.
+   `text/markdown` content type. Redirects are followed; the time and size
+   limits cover the body too, and a body declared or streamed over 2 MB is
+   dropped. The charset in the content type is honoured (UTF-8 otherwise).
 2. **Agent bridge.** Otherwise (HTML, login required, network error), River
-   returns `needsSync`. The agent reads the URL with its own tools (for a Claude
-   Doc, the Claude Docs connector) and calls `river_sync_source` with the content
-   as Markdown. The `needsSync` message tells the agent to:
+   returns `needsSync` with a reason (`not_text`, `http_status` with the
+   status, `too_large`, `timeout` or `network`). The agent reads the URL with
+   its own tools (for a Claude Doc, the Claude Docs connector) and calls
+   `river_sync_source` with the content as Markdown. The `needsSync` message
+   tells the agent to:
    - keep every heading and every list item **verbatim**, in order;
    - keep checkbox state as `- [ ]` / `- [x]`;
    - not summarize, translate, reorder or drop anything.
