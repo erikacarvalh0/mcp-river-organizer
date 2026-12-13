@@ -282,8 +282,10 @@ no list. Real task content is personal and is never committed.
   the file byte-for-byte. If that line no longer holds the task (the file
   changed), the tool returns a clear error. It never guesses. A task without a
   checkbox (plain bullet) is marked in `localDone` instead.
-- **url with `writeBack: "agent"`:** River records the completion, then returns
-  a `writeBack` block that the agent applies with its own tools:
+- **url with `writeBack: "agent"`:** River records the completion and checks the
+  box in its own snapshot (so the change shows at once, and the next sync
+  doesn't count it twice). Then it returns a `writeBack` block that the agent
+  applies with its own tools:
 
   ```jsonc
   {
@@ -292,18 +294,26 @@ no list. Real task content is personal and is never committed.
         "sourceId": "pending",
         "url": "https://claude.ai/artifact/<doc-id>",
         "changes": [
-          { "path": ["Work", "Website launch"], "text": "Deploy to production", "done": true },
+          {
+            "path": ["Work", "Website launch"],
+            "text": "Deploy to production",
+            "done": true,
+            "line": "- [ ] Deploy to production (até 20/12)", // as River last saw it
+          },
         ],
       },
     ],
   }
   ```
 
-  If the agent can't apply a change, it calls `river_update_tasks` with
-  `writeBackFailed: true` and River rolls the completion back.
+  If the agent can't apply a change, it calls `river_update_tasks` with the
+  same `taskIds` and `done`, plus `writeBackFailed: true`, and River rolls the
+  completion and its snapshot back. An item without a checkbox is marked in
+  `localDone` instead, with no `writeBack`.
 
 - **url with `writeBack: "local"`, and inline:** River records the mark in
   `localDone`. A task is done when the source says so **or** it has a local mark.
+  A task checked in such a source can't be reopened from River.
 
 **Completion time.** River only sees url sources at sync time. A task that is
 done in the new snapshot but was open in the previous one counts as completed
@@ -582,28 +592,28 @@ The same rule as the server instructions, written so it can be pasted into
 
 ## 12. Backlog (MVP)
 
-| ID    | Story                                                      | Acceptance criteria                                                                                                                                                                                                         |
-| ----- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RO-01 | Project scaffold                                           | TS + SDK + vitest + eslint/prettier; `npm test` and `npm run build` pass; the server starts over stdio and completes the MCP handshake.                                                                                     |
-| RO-02 | Config & state store                                       | Reads and writes under `RIVER_HOME`; creates the directory; versioned schema validated with zod (§3, `list` sources with `file`/`url`/`inline` origins); a corrupt file produces a readable error and is never overwritten. |
-| RO-03 | i18n                                                       | `t(key, lang, vars)` with `en` and `pt-BR`; a test fails if a key is missing in either locale.                                                                                                                              |
-| RO-04 | List parser                                                | `parseList` per §4.2: relative headings, checkbox vs plain-bullet mode, notes, markers, duplicate ids, `no_list_found`; tests with the synthetic fixtures.                                                                  |
-| RO-05 | File origin                                                | Reads a file; toggles only the target line; the rest of the file is byte-identical; returns an error if the line no longer holds the task.                                                                                  |
-| RO-06 | Cycle engine                                               | Rollover over multiple elapsed cycles; custom lengths; uses an injectable clock; tested at boundaries.                                                                                                                      |
-| RO-07 | Progress & priorities                                      | Formulas and sort order from §5; unit tests.                                                                                                                                                                                |
-| RO-08 | Renderer                                                   | Banner, bars and lists from §9; snapshot tests; Unicode only.                                                                                                                                                               |
-| RO-09 | `river_status`                                             | Read-only end-to-end output; integration test with a fixture file.                                                                                                                                                          |
-| RO-10 | `river_setup`                                              | Elicitation flow plus the fallback; validation errors are localized.                                                                                                                                                        |
-| RO-11 | `river_checkin`                                            | Full flow from §7 with elicitation, plus the fallback text.                                                                                                                                                                 |
-| RO-12 | `river_update_tasks`, `river_pick_task`, `river_set_cycle` | Per §6.2.                                                                                                                                                                                                                   |
-| RO-13 | Server instructions + `/river` prompt                      | Per §6.1 and §6.3.                                                                                                                                                                                                          |
-| RO-14 | Claude Code adapter                                        | Plugin manifest + hook; table-driven regex tests that include the negative cases from §10.1.                                                                                                                                |
-| RO-15 | Rules snippet + README                                     | Install guides for Claude Code, Cursor, VS Code and Codex CLI; demo GIF of a check-in.                                                                                                                                      |
-| RO-16 | Elicitation spike                                          | A throwaway tool that elicits a multi-select list in Claude Code; findings (what renders, limits) recorded in `docs/notes/elicitation.md`. Not merged into `src/`.                                                          |
-| RO-17 | Url origin                                                 | Direct fetch rules from §4.1 (content types, timeout, size); `needsSync` with the verbatim-Markdown instructions otherwise; tests against a local HTTP server.                                                              |
-| RO-18 | `river_sync_source`, snapshots, inline origin              | Stores snapshot files and metadata; freshness and drift guard (§4.1); detects completions between snapshots; inline lists are stored at setup.                                                                              |
-| RO-19 | Write-back modes                                           | `writeBack` for `agent` url sources, rollback on `writeBackFailed`, `localDone` for `local` and inline (§4.3). Manually verified against the reference doc.                                                                 |
-| RO-20 | Evening recap                                              | Per §7; uses the injectable clock; snapshot tests for morning, afternoon and evening output.                                                                                                                                |
+| ID    | Story                                         | Acceptance criteria                                                                                                                                                                                                         |
+| ----- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RO-01 | Project scaffold                              | TS + SDK + vitest + eslint/prettier; `npm test` and `npm run build` pass; the server starts over stdio and completes the MCP handshake.                                                                                     |
+| RO-02 | Config & state store                          | Reads and writes under `RIVER_HOME`; creates the directory; versioned schema validated with zod (§3, `list` sources with `file`/`url`/`inline` origins); a corrupt file produces a readable error and is never overwritten. |
+| RO-03 | i18n                                          | `t(key, lang, vars)` with `en` and `pt-BR`; a test fails if a key is missing in either locale.                                                                                                                              |
+| RO-04 | List parser                                   | `parseList` per §4.2: relative headings, checkbox vs plain-bullet mode, notes, markers, duplicate ids, `no_list_found`; tests with the synthetic fixtures.                                                                  |
+| RO-05 | File origin                                   | Reads a file; toggles only the target line; the rest of the file is byte-identical; returns an error if the line no longer holds the task.                                                                                  |
+| RO-06 | Cycle engine                                  | Rollover over multiple elapsed cycles; custom lengths; uses an injectable clock; tested at boundaries.                                                                                                                      |
+| RO-07 | Progress & priorities                         | Formulas and sort order from §5; unit tests.                                                                                                                                                                                |
+| RO-08 | Renderer                                      | Banner, bars and lists from §9; snapshot tests; Unicode only.                                                                                                                                                               |
+| RO-09 | `river_status`                                | Read-only end-to-end output; integration test with a fixture file.                                                                                                                                                          |
+| RO-10 | `river_setup`                                 | Elicitation flow plus the fallback; validation errors are localized.                                                                                                                                                        |
+| RO-11 | `river_checkin`                               | Full flow from §7 with elicitation, plus the fallback text.                                                                                                                                                                 |
+| RO-12 | `river_pick_task`, `river_set_cycle`          | Per §6.2.                                                                                                                                                                                                                   |
+| RO-13 | Server instructions + `/river` prompt         | Per §6.1 and §6.3.                                                                                                                                                                                                          |
+| RO-14 | Claude Code adapter                           | Plugin manifest + hook; table-driven regex tests that include the negative cases from §10.1.                                                                                                                                |
+| RO-15 | Rules snippet + README                        | Install guides for Claude Code, Cursor, VS Code and Codex CLI; demo GIF of a check-in.                                                                                                                                      |
+| RO-16 | Elicitation spike                             | A throwaway tool that elicits a multi-select list in Claude Code; findings (what renders, limits) recorded in `docs/notes/elicitation.md`. Not merged into `src/`.                                                          |
+| RO-17 | Url origin                                    | Direct fetch rules from §4.1 (content types, timeout, size); `needsSync` with the verbatim-Markdown instructions otherwise; tests against a local HTTP server.                                                              |
+| RO-18 | `river_sync_source`, snapshots, inline origin | Stores snapshot files and metadata; freshness and drift guard (§4.1); detects completions between snapshots; inline lists are stored at setup.                                                                              |
+| RO-19 | Write-back modes and `river_update_tasks`     | `writeBack` for `agent` url sources, rollback on `writeBackFailed`, `localDone` for `local` and inline (§4.3), through `river_update_tasks` (§6.2). Manually verified against the reference doc.                            |
+| RO-20 | Evening recap                                 | Per §7; uses the injectable clock; snapshot tests for morning, afternoon and evening output.                                                                                                                                |
 
 Suggested order, with the reference Claude Doc (a url origin) as the first real source:
 

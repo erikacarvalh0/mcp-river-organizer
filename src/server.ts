@@ -2,7 +2,12 @@ import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { type Clock, systemClock } from "./services/index.js";
 import { riverHome, Store } from "./store/index.js";
-import { registerStatus, registerSyncSource, type ToolContext } from "./tools/index.js";
+import {
+  registerStatus,
+  registerSyncSource,
+  registerUpdateTasks,
+  type ToolContext,
+} from "./tools/index.js";
 import type { UrlOriginOptions } from "./sources/index.js";
 
 const require = createRequire(import.meta.url);
@@ -28,5 +33,6 @@ export function createServer(options: ServerOptions = {}): McpServer {
   };
   registerSyncSource(server, context);
   registerStatus(server, context, options.fetch);
+  registerUpdateTasks(server, context, options.fetch);
   return server;
 }

@@ -66,6 +66,21 @@ export const en = {
     other:
       "{id}: the new copy has {count} tasks, against {previous}. Showing the previous copy; sync with confirm: true if the change is right.",
   },
+  "update.done": { one: "Marked as done (1):", other: "Marked as done ({count}):" },
+  "update.undone": { one: "Open again (1):", other: "Open again ({count}):" },
+  "update.rolled_back": {
+    one: "Undone because the source wasn't updated (1):",
+    other: "Undone because the source wasn't updated ({count}):",
+  },
+  "update.unchanged": { one: "Already that way (1):", other: "Already that way ({count}):" },
+  "update.problems": "Not changed:",
+  "update.write_back":
+    "Apply these changes to the sources now, with your own tools: check or uncheck each item exactly as listed. If a change fails, call river_update_tasks again with the same taskIds and done, plus writeBackFailed: true.",
+  "task.unknown_task":
+    "{id}: there is no task with this id. Call river_status for the current list.",
+  "task.file_pending": "marking tasks in files comes in a later version",
+  "task.done_in_source": "it is checked in the source, so River can't reopen it",
+  "task.snapshot_changed": "River's copy of the source changed. Sync it again, then retry",
 } satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof en;
