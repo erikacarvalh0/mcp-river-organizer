@@ -1,6 +1,7 @@
 export { CONFIG_FILE, expandHome, riverHome, STATE_FILE } from "./paths.js";
 export {
   type Config,
+  type CycleRecord,
   configSchema,
   emptyState,
   ISSUE_KEYS,

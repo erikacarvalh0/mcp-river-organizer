@@ -327,6 +327,15 @@ function parseList(markdown: string, sourceId: string, cycleStart: string): Pars
   server checks the date. If the current cycle has ended, it closes that cycle
   and opens new ones back to back until one contains today. Cycles are never
   skipped silently, so history stays continuous.
+  - "Today" is the calendar date in the system time zone. Dates are compared as
+    calendar days, so daylight saving changes don't shift cycles.
+  - `cycle.startedAt` in the config only anchors the first cycle. Later cycles
+    follow from the history in `state.json`; a new length applies from the
+    next cycle on.
+  - Restarting (`river_set_cycle` with `restartNow`) ends the current cycle
+    today and starts a new one today. If it had started today, it's reshaped
+    instead, so no empty cycle is left behind.
+  - If the clock goes backwards, nothing rolls.
 - **Reset semantics:** a reset never edits the user's source files.
   - Tasks completed in a previous cycle are left out of the new cycle's view and
     progress.
