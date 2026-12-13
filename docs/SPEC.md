@@ -521,6 +521,26 @@ next morning check-in.
 Without elicitation, the tool takes the same answers as optional input fields
 and asks the agent to collect them from the user.
 
+How it works in practice:
+
+- Steps 2, 3 and 5 are **one form** (sources, cycle, custom days, "can River
+  check tasks off there?"), so the user answers once. The write-back answer
+  applies to every link given. Inputs: `sources`, `canWriteBack` (default
+  false: River never edits a source unless the user said so) and `cycleDays`
+  (default 7).
+- Any line that is a list item makes the whole answer one pasted list.
+  Otherwise each line is a link (several links may share a line) or a file
+  path.
+- Source ids come from the link's host (`claude-ai`), the file's name
+  (`tasks`) or `pasted`, made unique with `-2`, `-3`.
+- If a source can't be used (file missing, not a file, bad link, no list),
+  nothing is saved and the reply lists every problem. A link River can't read
+  itself is saved, and the reply carries `needsSync`, so the agent syncs it
+  right away.
+- Running setup again replaces the sources and the cycle length, and keeps
+  `cycle.startedAt` and the history, so progress isn't lost.
+- `river_checkin` runs this flow when River isn't set up yet.
+
 ---
 
 ## 9. Rendering

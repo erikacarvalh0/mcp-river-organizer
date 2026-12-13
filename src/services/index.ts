@@ -54,3 +54,4 @@ export {
   type WriteBack,
   type WriteBackChange,
 } from "./update.js";
+export { interpretSources, slug, type SourceEntry, toSources } from "./setup.js";

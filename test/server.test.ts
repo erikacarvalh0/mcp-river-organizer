@@ -36,6 +36,7 @@ describe("createServer", () => {
       "river_checkin",
       "river_pick_task",
       "river_set_cycle",
+      "river_setup",
       "river_status",
       "river_sync_source",
       "river_update_tasks",

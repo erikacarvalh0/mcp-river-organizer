@@ -107,6 +107,33 @@ export const en = {
     other: "A new {count}-day cycle started today and runs until {ends}.",
   },
   "prompt.river": "Run my River check-in.",
+  "setup.welcome": "Welcome! River keeps your tasks and priorities in view, one cycle at a time.",
+  "setup.elicit": "Let's set up River. Where are your tasks, and how long should a cycle last?",
+  "setup.field_sources": "Task sources",
+  "setup.field_sources_help": "Links or file paths, one per line, or paste a list.",
+  "setup.field_cycle": "Cycle length",
+  "setup.cycle_option": { one: "1 day", other: "{count} days" },
+  "setup.cycle_custom": "Custom",
+  "setup.field_custom": "Custom length (days)",
+  "setup.field_write_back": "For links: can River check tasks off there?",
+  "setup.cancelled": "Setup cancelled. Nothing was saved.",
+  "setup.ask_agent":
+    "Ask the user: 1) where their tasks are: links or file paths, one per line, or a pasted list; 2) if they gave links, whether River may check tasks off there; 3) how many days a cycle lasts: 7, 15, 30 or another number. Then call river_setup with sources, canWriteBack and cycleDays.",
+  "setup.custom_missing": "For a custom cycle, give a number of days from 1 to 365.",
+  "setup.no_sources": "No task source was given. Add at least one link, file path or list.",
+  "setup.invalid_header": "River can't use these sources, so nothing was saved:",
+  "setup.invalid.not_found": '"{text}": file not found',
+  "setup.invalid.not_a_file": '"{text}": this is not a file',
+  "setup.invalid.bad_url": '"{text}": not a valid link',
+  "setup.invalid.no_list": '"{text}": no list of tasks found',
+  "setup.sources": "Sources",
+  "setup.source_tasks": { one: "{id}: 1 task", other: "{id}: {count} tasks" },
+  "setup.source_pending": "{id}: River will read it through the agent (below)",
+  "setup.cycle": {
+    one: "Cycle: 1 day, from {start} to {end}.",
+    other: "Cycle: {count} days, from {start} to {end}.",
+  },
+  "setup.done": 'All set! Say "good morning" or run /river whenever you want a check-in.',
 } satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof en;

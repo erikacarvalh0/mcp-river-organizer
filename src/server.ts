@@ -8,6 +8,7 @@ import {
   registerCheckin,
   registerPickTask,
   registerSetCycle,
+  registerSetup,
   registerStatus,
   registerSyncSource,
   registerUpdateTasks,
@@ -39,6 +40,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     store: new Store(options.home ?? riverHome()),
     clock: options.clock ?? systemClock,
   };
+  registerSetup(server, context, options.fetch);
   registerCheckin(server, context, options.fetch);
   registerSyncSource(server, context);
   registerStatus(server, context, options.fetch);

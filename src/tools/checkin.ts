@@ -20,6 +20,7 @@ import {
 import type { Task, UrlOriginOptions } from "../sources/index.js";
 import type { Config, State } from "../store/index.js";
 import { errorResult, textResult, type ToolContext, toolLanguage } from "./context.js";
+import { runSetup } from "./setup.js";
 import { languageInput, needsSyncText, renderProblems } from "./status.js";
 import { updateSections, writeBackSection } from "./update-tasks.js";
 
@@ -59,7 +60,8 @@ export function registerCheckin(
       try {
         const config = await context.store.loadConfig();
         lang = toolLanguage(language, config);
-        if (!config) return textResult(t("error.not_set_up", lang), true);
+        // Not set up yet: run the setup flow instead (SPEC §7).
+        if (!config) return runSetup(server, context, { language }, fetch);
 
         const collected = await collectTasks({
           store: context.store,
