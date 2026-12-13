@@ -344,6 +344,12 @@ function parseList(markdown: string, sourceId: string, cycleStart: string): Pars
   current cycle count: tasks open now, plus tasks completed during this cycle.
   - A task that was already `[x]` when River first saw it counts as completed
     at that moment, so it falls in the current cycle.
+  - A task that is open again (unchecked in the source) loses its completion in
+    the current cycle. Completions in earlier cycles stay as history; known
+    limitation: a task finished in an earlier cycle, reopened and finished
+    again stays out of the current cycle.
+  - The percent is rounded, but shows 0% only when nothing is done and 100%
+    only when everything is (1 of 200 is 1%, 199 of 200 is 99%).
 - The check-in shows the cycle day: "day 3 of 7".
 
 ### Today's priorities
@@ -352,8 +358,8 @@ From the open tasks, River picks the top N (default 5), sorted by:
 
 1. overdue (`due < today`)
 2. due today
-3. priority `!1`, then `!2`, then `!3`
-4. source order
+3. priority `!1`, then `!2`, then `!3`, then no priority
+4. source order (sources in config order, then line order)
 
 ---
 
