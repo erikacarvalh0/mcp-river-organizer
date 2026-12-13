@@ -98,4 +98,13 @@ export const ptBR: Record<MessageKey, Message> = {
   "checkin.open_tasks": "Tarefas abertas",
   "checkin.fallback":
     "Pergunte ao usuário quais números ele concluiu e chame river_update_tasks com esses ids e done: true. Depois pergunte em qual tarefa ele quer trabalhar e chame river_pick_task com o id dela. Números e ids:",
+  "cycle.next": {
+    one: "Os ciclos agora duram 1 dia, a partir do próximo. O atual (dia {day} de {length}) vai até {ends}.",
+    other:
+      "Os ciclos agora duram {count} dias, a partir do próximo. O atual (dia {day} de {length}) vai até {ends}.",
+  },
+  "cycle.restarted": {
+    one: "Um novo ciclo de 1 dia começou hoje e vai até {ends}.",
+    other: "Um novo ciclo de {count} dias começou hoje e vai até {ends}.",
+  },
 };
