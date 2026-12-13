@@ -55,4 +55,16 @@ export const ptBR: Record<MessageKey, Message> = {
     other:
       "Não sincronizada: {id} agora tem {count} tarefas, contra {previous} da última vez (mudança de mais de 30%). O River manteve a cópia anterior. Confirme com o usuário que o conteúdo está completo e chame river_sync_source de novo com confirm: true.",
   },
+  "status.needs_sync":
+    "O River precisa que o agente leia estas fontes primeiro. Sincronize cada uma e chame a mesma ferramenta de novo:",
+  "status.problems": "Fontes com problemas:",
+  "source.file_not_found": "{id}: arquivo não encontrado.",
+  "source.file_unreadable": "{id}: o River não consegue ler este arquivo.",
+  "source.no_list_found": "{id}: nenhuma lista de tarefas encontrada.",
+  "source.inline_missing": "{id}: a lista colada sumiu. Rode o river_setup de novo.",
+  "source.drift_kept_previous": {
+    one: "{id}: a cópia nova tem 1 tarefa, contra {previous}. Mostrando a cópia anterior; sincronize com confirm: true se a mudança estiver certa.",
+    other:
+      "{id}: a cópia nova tem {count} tarefas, contra {previous}. Mostrando a cópia anterior; sincronize com confirm: true se a mudança estiver certa.",
+  },
 };

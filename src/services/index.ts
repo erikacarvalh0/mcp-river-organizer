@@ -38,3 +38,10 @@ export {
   type SyncResult,
   syncSnapshot,
 } from "./sync.js";
+export {
+  type CollectOptions,
+  type Collected,
+  collectTasks,
+  type SourceProblem,
+  type SourceProblemCode,
+} from "./collect.js";
