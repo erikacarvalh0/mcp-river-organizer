@@ -21,6 +21,16 @@ export const en = {
   "warning.invalid_due_date":
     'line {line}: "{text}" is not a valid date, so it was kept in the text',
   "warning.empty_task": "line {line}: a list item with no text was skipped",
+  "render.greeting.morning": "Good morning!",
+  "render.greeting.afternoon": "Good afternoon!",
+  "render.greeting.evening": "Good evening!",
+  "render.cycle": "Here's your cycle (day {day} of {length}):",
+  "render.no_progress": "No tasks in this cycle yet.",
+  "render.priorities": "Today's priorities",
+  "render.no_priorities": "Nothing open. Enjoy the day!",
+  "render.overdue": "overdue",
+  "render.due_today": "due today",
+  "render.due": "due {date}",
 } satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof en;

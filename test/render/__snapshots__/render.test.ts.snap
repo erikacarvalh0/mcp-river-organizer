@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`banner > draws River 1`] = `
+"   / \\__          _
+  (    @\\___ _ __(_)_   _____ _ __
+  /         O '__| \\ \\ / / _ \\ '__|
+ /   (_____/| |  | |\\ V /  __/ |
+/_____/   U |_|  |_| \\_/ \\___|_|"
+`;

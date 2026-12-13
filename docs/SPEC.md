@@ -480,7 +480,7 @@ and asks the agent to collect them from the user.
   (    @\___ _ __(_)_   _____ _ __
   /         O '__| \ \ / / _ \ '__|
  /   (_____/| |  | |\ V /  __/ |
-/_____/   U |_|  |_| \_/ \___|_|   organizer
+/_____/   U |_|  |_| \_/ \___|_|
 ```
 
 - Stored as a constant in `render/banner.ts`. A snapshot test guards it.
@@ -497,7 +497,8 @@ and asks the agent to collect them from the user.
  ○ side-project   ░░░░░░░░░░░░░░░░░░░░    0%
 ```
 
-- Bar width: 20 cells. Filled cells = `round(pct / 5)`. Characters: `█` and `░`.
+- Bar width: 20 cells. Filled cells = `round(pct / 5)`, but at least 1 with
+  any progress and at most 19 with work left. Characters: `█` and `░`.
 - Icon: `✓` = 100%, `◐` = more than 0% and less than 100%, `○` = 0%.
 - Project names are padded to the longest name, up to 16 characters, and
   truncated with `…` beyond that.
@@ -508,9 +509,19 @@ and asks the agent to collect them from the user.
 
 ```
  Today's priorities
-  1. [travel] Book hotel in Lisbon   ⚠ due today
-  2. [career] Prep for interview     !2
+  1. [work] Pay the rent             ⚠ overdue · !1
+  2. [travel] Book hotel in Lisbon   ⚠ due today
+  3. [career] Prep for interview     !2
+  4. [travel] Renew passport         due 12/20
 ```
+
+- Tags: `⚠ overdue`, `⚠ due today` or `due <date>` (MM/DD in English, DD/MM in
+  Portuguese), then `!n`, joined by `·` and aligned in one column.
+- `[project] task` is cut at 48 cells with `…`.
+
+Widths count terminal cells: an emoji or a CJK character takes two. Text from a
+source is printed on one line, without ANSI escapes, control or bidi-override
+characters, so a task name can't restyle or rewrite River's output.
 
 ---
 
