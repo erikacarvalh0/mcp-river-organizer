@@ -67,4 +67,19 @@ export const ptBR: Record<MessageKey, Message> = {
     other:
       "{id}: a cópia nova tem {count} tarefas, contra {previous}. Mostrando a cópia anterior; sincronize com confirm: true se a mudança estiver certa.",
   },
+  "update.done": { one: "Marcada como feita (1):", other: "Marcadas como feitas ({count}):" },
+  "update.undone": { one: "Reaberta (1):", other: "Reabertas ({count}):" },
+  "update.rolled_back": {
+    one: "Desfeita porque a fonte não foi atualizada (1):",
+    other: "Desfeitas porque a fonte não foi atualizada ({count}):",
+  },
+  "update.unchanged": { one: "Já estava assim (1):", other: "Já estavam assim ({count}):" },
+  "update.problems": "Não alteradas:",
+  "update.write_back":
+    "Aplique estas mudanças nas fontes agora, com as suas ferramentas: marque ou desmarque cada item exatamente como listado. Se uma mudança falhar, chame river_update_tasks de novo com os mesmos taskIds e done, mais writeBackFailed: true.",
+  "task.unknown_task":
+    "{id}: não existe tarefa com este id. Chame river_status para ver a lista atual.",
+  "task.file_pending": "marcar tarefas em arquivos chega numa versão futura",
+  "task.done_in_source": "ela está marcada na fonte, então o River não consegue reabrir",
+  "task.snapshot_changed": "a cópia da fonte no River mudou. Sincronize de novo e tente outra vez",
 };

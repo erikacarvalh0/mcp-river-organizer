@@ -45,3 +45,12 @@ export {
   type SourceProblem,
   type SourceProblemCode,
 } from "./collect.js";
+export {
+  type UpdateInput,
+  type UpdateOutcome,
+  type UpdateProblemCode,
+  type UpdateResult,
+  updateTasks,
+  type WriteBack,
+  type WriteBackChange,
+} from "./update.js";

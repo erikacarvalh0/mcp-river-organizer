@@ -8,3 +8,4 @@ export {
   type Task,
 } from "./types.js";
 export * from "./origins/index.js";
+export { type ToggleError, type ToggleTarget, toggleCheckbox } from "./toggle.js";

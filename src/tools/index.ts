@@ -1,3 +1,4 @@
 export { type ToolContext } from "./context.js";
 export { registerSyncSource } from "./sync-source.js";
 export { registerStatus } from "./status.js";
+export { registerUpdateTasks } from "./update-tasks.js";
