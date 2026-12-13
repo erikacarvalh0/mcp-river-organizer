@@ -16,6 +16,11 @@ export const en = {
   "issue.write_back_required": 'link sources need writeBack: "agent" or "local"',
   "issue.write_back_url_only": "writeBack only applies to link sources",
   "path.root": "(whole file)",
+  "error.no_list_found":
+    "River found no list in this source. It needs at least one list of tasks (- item or - [ ] item).",
+  "warning.invalid_due_date":
+    'line {line}: "{text}" is not a valid date, so it was kept in the text',
+  "warning.empty_task": "line {line}: a list item with no text was skipped",
 } satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof en;

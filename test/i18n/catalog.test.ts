@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANGUAGES, MESSAGES, type Message } from "../../src/i18n/index.js";
+import { PARSE_WARNING_CODES } from "../../src/sources/index.js";
 import { ISSUE_KEYS } from "../../src/store/index.js";
 
 const placeholders = (message: Message): string[] => {
@@ -31,5 +32,10 @@ describe("message catalog", () => {
 
   it("has a message for every validation issue key", () => {
     for (const key of ISSUE_KEYS) expect(reference).toHaveProperty(`issue.${key}`);
+  });
+
+  it("has a message for every parse warning and for no_list_found", () => {
+    for (const code of PARSE_WARNING_CODES) expect(reference).toHaveProperty(`warning.${code}`);
+    expect(reference).toHaveProperty("error.no_list_found");
   });
 });
