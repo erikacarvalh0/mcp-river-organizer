@@ -5,6 +5,10 @@ River is a small dog that runs your daily task check-in. It is an
 to your agent and River shows how your projects are going in the current cycle,
 today's priorities, and asks what you finished and what you want to work on next.
 
+![An agent answering "good morning" with River's check-in: the user checks two finished tasks in a form, picks the next task, and River shows the updated progress bars, today's priorities and the picked task's notes](docs/demo.gif)
+
+From 18:00 the check-in looks back at the day instead:
+
 ```
    / \__          _
   (    @\___ _ __(_)_   _____ _ __
