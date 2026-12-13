@@ -2,7 +2,8 @@ import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { type Clock, systemClock } from "./services/index.js";
 import { riverHome, Store } from "./store/index.js";
-import { registerSyncSource, type ToolContext } from "./tools/index.js";
+import { registerStatus, registerSyncSource, type ToolContext } from "./tools/index.js";
+import type { UrlOriginOptions } from "./sources/index.js";
 
 const require = createRequire(import.meta.url);
 const pkg = require("../package.json") as { version: string };
@@ -14,6 +15,8 @@ export interface ServerOptions {
   /** Data directory; defaults to `$RIVER_HOME` or `~/.river-organizer`. */
   home?: string;
   clock?: Clock;
+  /** Options for reading url sources (tests shorten the timeout). */
+  fetch?: UrlOriginOptions;
 }
 
 /** Builds the MCP server. Tools, prompts and instructions are registered here as stories land. */
@@ -24,5 +27,6 @@ export function createServer(options: ServerOptions = {}): McpServer {
     clock: options.clock ?? systemClock,
   };
   registerSyncSource(server, context);
+  registerStatus(server, context, options.fetch);
   return server;
 }

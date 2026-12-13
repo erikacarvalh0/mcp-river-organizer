@@ -54,6 +54,18 @@ export const en = {
     other:
       "Not synced: {id} now has {count} tasks, against {previous} last time (a change of more than 30%). River kept the previous copy. Check with the user that the content is complete, then call river_sync_source again with confirm: true.",
   },
+  "status.needs_sync":
+    "River needs these sources read by the agent first. Sync each one, then call the same tool again:",
+  "status.problems": "Sources with problems:",
+  "source.file_not_found": "{id}: file not found.",
+  "source.file_unreadable": "{id}: River can't read this file.",
+  "source.no_list_found": "{id}: no list of tasks found.",
+  "source.inline_missing": "{id}: the pasted list is missing. Run river_setup again.",
+  "source.drift_kept_previous": {
+    one: "{id}: the new copy has 1 task, against {previous}. Showing the previous copy; sync with confirm: true if the change is right.",
+    other:
+      "{id}: the new copy has {count} tasks, against {previous}. Showing the previous copy; sync with confirm: true if the change is right.",
+  },
 } satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof en;
