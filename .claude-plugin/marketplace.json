@@ -1,0 +1,16 @@
+{
+  "name": "river",
+  "owner": {
+    "name": "Erika Carvalho"
+  },
+  "metadata": {
+    "description": "River, a small dog that runs your daily task check-in through MCP."
+  },
+  "plugins": [
+    {
+      "name": "river-organizer",
+      "source": "./adapters/claude-code",
+      "description": "River, a small dog that runs your daily task check-in."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "river-organizer",
+  "version": "0.1.0",
+  "description": "River, a small dog that runs your daily task check-in. Say \"good morning\" and River shows your cycle, today's priorities and asks what you finished.",
+  "author": { "name": "Erika Carvalho" },
+  "homepage": "https://github.com/erikacarvalh0/mcp-river-organizer",
+  "repository": "https://github.com/erikacarvalh0/mcp-river-organizer",
+  "license": "MIT",
+  "keywords": ["tasks", "check-in", "productivity", "mcp"]
+}

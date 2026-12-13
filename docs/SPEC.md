@@ -632,6 +632,14 @@ characters, so a task name can't restyle or rewrite River's output.
 - Messages that don't: `bom dia, me ajuda com o deploy`, `good morning team, review this PR`
 - Status questions are **not** matched by the hook. They are left to the server
   instructions (§6.1).
+- Files: `.claude-plugin/plugin.json`, `.mcp.json` (runs the npm package with
+  `npx`), `hooks/hooks.json` and `hooks/greeting.mjs`. The script has no
+  dependencies, never fails the prompt (bad input means no output, exit 0),
+  and normalizes the prompt to NFC. "Emoji" means pictographs, skin tones,
+  `U+FE0F` and `U+200D`, so digits don't count. Curly apostrophes are accepted
+  in "let's".
+- The repo root has `.claude-plugin/marketplace.json`, so the plugin installs
+  with `/plugin marketplace add erikacarvalh0/mcp-river-organizer`.
 
 ### 10.2 Rules snippet (`adapters/rules/AGENTS.md`)
 
