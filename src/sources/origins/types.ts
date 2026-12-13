@@ -16,8 +16,8 @@ export type ReadResult =
   { content: string; via: "file" | "fetch" | "inline" } | { needsSync: NeedsSync };
 
 /**
- * Where a source's list comes from (SPEC §4.4). Write-back (`writeDone`) is
- * added with the write-back stories (RO-05, RO-19).
+ * Where a source's list comes from (SPEC §4.4). Writing "done" back lives in
+ * `services/update.ts`, which handles every origin in one place.
  */
 export interface Origin {
   kind: "file" | "url" | "inline";

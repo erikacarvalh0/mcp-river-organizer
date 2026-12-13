@@ -1,5 +1,6 @@
+import { readFile, writeFile } from "node:fs/promises";
 import { type Task, toggleCheckbox } from "../sources/index.js";
-import type { Config, Source, State, Store } from "../store/index.js";
+import { type Config, expandHome, type Source, type State, type Store } from "../store/index.js";
 import { findCompletion, recordCompletion, removeCompletion } from "./cycle.js";
 import { isDone } from "./progress.js";
 import { contentHash } from "./sync.js";
@@ -23,7 +24,7 @@ export interface WriteBack {
 export type UpdateOutcome = "done" | "undone" | "rolled_back" | "unchanged";
 
 export type UpdateProblemCode =
-  "unknown_task" | "file_pending" | "done_in_source" | "snapshot_changed";
+  "unknown_task" | "file_changed" | "file_encoding" | "done_in_source" | "snapshot_changed";
 
 export interface UpdateResult {
   state: State;
@@ -57,9 +58,10 @@ export interface UpdateInput {
  *   the agent. With `writeBackFailed`, it undoes that instead.
  * - url sources with `writeBack: "local"`, inline sources, and items without a
  *   checkbox: River keeps a mark in `localDone`.
- * - file sources: not yet (RO-05).
+ * - file sources: River checks the box in the file itself, changing only that
+ *   line, and refuses if the line no longer holds the task (the file changed).
  *
- * Writes changed snapshot files; the caller saves the returned state.
+ * Writes changed files and snapshot files; the caller saves the returned state.
  */
 export async function updateTasks(input: UpdateInput): Promise<UpdateResult> {
   const { store, config, tasks, done, now } = input;
@@ -77,6 +79,8 @@ export async function updateTasks(input: UpdateInput): Promise<UpdateResult> {
   const byId = new Map(tasks.map((task) => [task.id, task]));
   const sources = new Map(config.sources.map((source) => [source.id, source]));
   const snapshots = new Map<string, string>();
+  /** File contents after toggles, by expanded path. */
+  const files = new Map<string, string>();
 
   for (const taskId of new Set(input.taskIds)) {
     const task = byId.get(taskId);
@@ -85,12 +89,11 @@ export async function updateTasks(input: UpdateInput): Promise<UpdateResult> {
       result.problems.push({ taskId, code: "unknown_task" });
       continue;
     }
-    if (source.origin.kind === "file") {
-      result.problems.push({ taskId, task, code: "file_pending" });
-      continue;
-    }
-
     const target = rollback ? !done : done;
+    if (source.origin.kind === "file") {
+      const handled = await viaFile(task, expandHome(source.origin.path), target);
+      if (handled) continue;
+    }
     if (source.origin.kind === "url" && source.writeBack === "agent") {
       const handled = await viaSnapshot(task, source, target);
       if (handled) continue;
@@ -98,12 +101,49 @@ export async function updateTasks(input: UpdateInput): Promise<UpdateResult> {
     markLocally(task, target);
   }
 
-  // Snapshot files are written once per source, after all toggles.
+  // Files are written once each, after all toggles. In place, so the user's
+  // file keeps its permissions, owner and links.
+  for (const [path, content] of files) await writeFile(path, content, "utf8");
   for (const [sourceId, content] of snapshots) await store.saveSnapshot(sourceId, content);
   const updated = tasks.map((task) =>
     toggledIds.has(task.id) ? { ...task, done: toggledIds.get(task.id)! } : task,
   );
   return { state, tasks: updated, ...result };
+
+  /** Toggles the box in the user's file. Returns false for an item without a checkbox. */
+  async function viaFile(task: Task, path: string, target: boolean): Promise<boolean> {
+    if (task.done === target) {
+      result.changed.push({ task, outcome: "unchanged" });
+      return true;
+    }
+    let content = files.get(path);
+    if (content === undefined) {
+      let bytes: Buffer;
+      try {
+        bytes = await readFile(path);
+      } catch {
+        result.problems.push({ taskId: task.id, task, code: "file_changed" });
+        return true;
+      }
+      content = bytes.toString("utf8");
+      // Only touch files that survive a UTF-8 round trip byte for byte.
+      if (!Buffer.from(content, "utf8").equals(bytes)) {
+        result.problems.push({ taskId: task.id, task, code: "file_encoding" });
+        return true;
+      }
+    }
+    const toggled = toggleCheckbox(content, task, target, task.sourceId, cycleStart!);
+    if ("error" in toggled) {
+      if (toggled.error === "not_checkbox") return false;
+      result.problems.push({ taskId: task.id, task, code: "file_changed" });
+      return true;
+    }
+    files.set(path, toggled.content);
+    toggledIds.set(task.id, target);
+    setCompletion(task.id, target);
+    result.changed.push({ task, outcome: rollback ? "rolled_back" : target ? "done" : "undone" });
+    return true;
+  }
 
   /** Toggles the box in the snapshot. Returns false for an item without a checkbox. */
   async function viaSnapshot(task: Task, source: Source, target: boolean): Promise<boolean> {

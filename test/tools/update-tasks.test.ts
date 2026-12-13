@@ -217,11 +217,10 @@ describe("river_update_tasks: local marks", () => {
 });
 
 describe("river_update_tasks: problems", () => {
-  it("reports unknown ids and file sources, in Portuguese too", async () => {
+  it("reports unknown ids, in Portuguese too", async () => {
     await seed();
-    const fileId = ids("notes", "- [ ] Read a book\n")["Read a book#0"]!;
     const { text, isError } = await call("river_update_tasks", {
-      taskIds: ["doc:00000000", fileId],
+      taskIds: ["doc:00000000"],
       done: true,
       language: "pt-BR",
     });
@@ -230,7 +229,6 @@ describe("river_update_tasks: problems", () => {
       [
         " Não alteradas:",
         "  ⚠ doc:00000000: não existe tarefa com este id. Chame river_status para ver a lista atual.",
-        "  ⚠ [Inbox] Read a book: marcar tarefas em arquivos chega numa versão futura",
       ].join("\n"),
     );
   });
