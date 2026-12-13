@@ -8,7 +8,7 @@ export const BANNER = [
   "  (    @\\___ _ __(_)_   _____ _ __",
   "  /         O '__| \\ \\ / / _ \\ '__|",
   " /   (_____/| |  | |\\ V /  __/ |",
-  "/_____/   U |_|  |_| \\_/ \\___|_|   organizer",
+  "/_____/   U |_|  |_| \\_/ \\___|_|",
 ].join("\n");
 
 export type PartOfDay = "morning" | "afternoon" | "evening";

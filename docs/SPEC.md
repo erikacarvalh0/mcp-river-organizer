@@ -480,7 +480,7 @@ and asks the agent to collect them from the user.
   (    @\___ _ __(_)_   _____ _ __
   /         O '__| \ \ / / _ \ '__|
  /   (_____/| |  | |\ V /  __/ |
-/_____/   U |_|  |_| \_/ \___|_|   organizer
+/_____/   U |_|  |_| \_/ \___|_|
 ```
 
 - Stored as a constant in `render/banner.ts`. A snapshot test guards it.
