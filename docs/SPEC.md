@@ -361,6 +361,10 @@ function parseList(markdown: string, sourceId: string, cycleStart: string): Pars
     today and starts a new one today. If it had started today, it's reshaped
     instead, so no empty cycle is left behind.
   - If the clock goes backwards, nothing rolls.
+  - `river_set_cycle` without `restartNow` keeps `cycle.startedAt` and only
+    changes the length of the cycles to come. With `restartNow`, it also sets
+    `cycle.startedAt` to today. Either way, the reply says until which day the
+    current cycle runs (the last day, not the exclusive `endsAt`).
 - **Reset semantics:** a reset never edits the user's source files.
   - Tasks completed in a previous cycle are left out of the new cycle's view and
     progress.

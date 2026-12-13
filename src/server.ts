@@ -4,6 +4,8 @@ import { type Clock, systemClock } from "./services/index.js";
 import { riverHome, Store } from "./store/index.js";
 import {
   registerCheckin,
+  registerPickTask,
+  registerSetCycle,
   registerStatus,
   registerSyncSource,
   registerUpdateTasks,
@@ -36,5 +38,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
   registerSyncSource(server, context);
   registerStatus(server, context, options.fetch);
   registerUpdateTasks(server, context, options.fetch);
+  registerPickTask(server, context, options.fetch);
+  registerSetCycle(server, context);
   return server;
 }

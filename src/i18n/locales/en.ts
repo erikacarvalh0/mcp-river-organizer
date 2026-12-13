@@ -97,6 +97,15 @@ export const en = {
   "checkin.open_tasks": "Open tasks",
   "checkin.fallback":
     "Ask the user which numbers they finished and call river_update_tasks with those ids and done: true. Then ask which task they want to work on and call river_pick_task with its id. Numbers and ids:",
+  "cycle.next": {
+    one: "Cycles now last 1 day, starting with the next one. The current one (day {day} of {length}) runs until {ends}.",
+    other:
+      "Cycles now last {count} days, starting with the next one. The current one (day {day} of {length}) runs until {ends}.",
+  },
+  "cycle.restarted": {
+    one: "A new 1-day cycle started today and runs until {ends}.",
+    other: "A new {count}-day cycle started today and runs until {ends}.",
+  },
 } satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof en;
