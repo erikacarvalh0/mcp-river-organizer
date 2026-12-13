@@ -17,4 +17,8 @@ export const ptBR: Record<MessageKey, Message> = {
   "issue.write_back_required": 'fontes de link precisam de writeBack: "agent" ou "local"',
   "issue.write_back_url_only": "writeBack só vale para fontes de link",
   "path.root": "(arquivo inteiro)",
+  "error.no_list_found":
+    "O River não encontrou nenhuma lista nesta fonte. Ela precisa ter pelo menos uma lista de tarefas (- item ou - [ ] item).",
+  "warning.invalid_due_date": 'linha {line}: "{text}" não é uma data válida e ficou no texto',
+  "warning.empty_task": "linha {line}: um item de lista sem texto foi ignorado",
 };

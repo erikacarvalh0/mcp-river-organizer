@@ -178,7 +178,7 @@ interface Task {
   done: boolean;
   priority?: 1 | 2 | 3; // 1 = highest
   due?: string; // YYYY-MM-DD
-  line?: number; // file origins only: 1-based line, for write-back
+  line: number; // 1-based line in the parsed content; write-back uses it for file origins
 }
 ```
 
@@ -254,8 +254,14 @@ instructions tell the agent the same.
 | A priority word after `—` or `-` in a heading    | `urgente`/`urgent` → 1, `alta`/`high` → 2, `média`/`media`/`medium` → 3 |
 | `!1`, `!2`, `!3` in a task                       | priority; overrides the heading's                                       |
 | `due:YYYY-MM-DD`, `(até DD/MM)`, `(until DD/MM)` | due date; `DD/MM` takes the next occurrence counting from cycle start   |
+| `(até DD/MM)` at the end of a heading            | due date for the tasks under it; a task's own date overrides it         |
 | Leading number in a heading (`1.`)               | dropped from the name                                                   |
 | Trailing `(n/m)` in a heading                    | ignored: progress comes from the checkboxes (open question 1)           |
+
+Fenced code blocks are skipped. A date that doesn't exist (`31/02`,
+`due:2026-02-30`) stays in the text and produces an `invalid_due_date` warning;
+an item with no text is skipped with an `empty_task` warning. Warnings never
+stop the parse.
 
 **Minimum content.** Content without any task is rejected with the
 `no_list_found` error. River never saves a source it can't read a task from.
