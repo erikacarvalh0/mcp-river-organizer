@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { type Clock, systemClock } from "./services/index.js";
 import { riverHome, Store } from "./store/index.js";
 import {
+  registerCheckin,
   registerStatus,
   registerSyncSource,
   registerUpdateTasks,
@@ -31,6 +32,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     store: new Store(options.home ?? riverHome()),
     clock: options.clock ?? systemClock,
   };
+  registerCheckin(server, context, options.fetch);
   registerSyncSource(server, context);
   registerStatus(server, context, options.fetch);
   registerUpdateTasks(server, context, options.fetch);
