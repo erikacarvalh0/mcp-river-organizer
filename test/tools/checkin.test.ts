@@ -258,10 +258,10 @@ describe("river_checkin before it can run", () => {
     expect(text).toMatch(/^River needs these sources read by the agent first/);
   });
 
-  it("asks for setup when there is no config", async () => {
+  it("runs the setup flow when there is no config", async () => {
     await rm(store.configPath);
-    expect((await call("river_checkin", {})).text).toBe(
-      "River isn't set up yet. Run river_setup first.",
-    );
+    const { text } = await call("river_checkin", { language: "pt-BR" });
+    expect(text).toContain(" Boas-vindas! O River acompanha");
+    expect(text).toContain("Depois chame river_setup com sources, canWriteBack e cycleDays.");
   });
 });
