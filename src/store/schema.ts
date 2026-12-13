@@ -115,6 +115,7 @@ export type Source = z.infer<typeof sourceSchema>;
 export type Config = z.infer<typeof configSchema>;
 export type State = z.infer<typeof stateSchema>;
 export type CycleRecord = State["cycles"][number];
+export type Snapshot = State["snapshots"][string];
 
 export function emptyState(): State {
   return { version: SCHEMA_VERSION, cycles: [], snapshots: {}, localDone: {} };

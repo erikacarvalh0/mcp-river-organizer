@@ -31,4 +31,28 @@ export const ptBR: Record<MessageKey, Message> = {
   "render.overdue": "atrasada",
   "render.due_today": "vence hoje",
   "render.due": "até {date}",
+  "error.not_set_up": "O River ainda não foi configurado. Rode o river_setup primeiro.",
+  "error.unknown_source": 'Não existe a fonte "{id}" na configuração.',
+  "error.not_syncable":
+    'A fonte "{id}" é um arquivo: o River lê direto dele, então não precisa sincronizar.',
+  "error.inline_missing":
+    'A lista colada da fonte "{id}" sumiu. Rode o river_setup de novo e cole a lista.',
+  "sync.saved": {
+    one: "{id} sincronizada: 1 tarefa (feitas: {done}).",
+    other: "{id} sincronizada: {count} tarefas (feitas: {done}).",
+  },
+  "sync.completed": {
+    one: "Feita desde a última sincronização (1):",
+    other: "Feitas desde a última sincronização ({count}):",
+  },
+  "sync.reopened": {
+    one: "Reaberta (1):",
+    other: "Reabertas ({count}):",
+  },
+  "sync.warnings": "Avisos:",
+  "sync.drift": {
+    one: "Não sincronizada: {id} agora tem 1 tarefa, contra {previous} da última vez (mudança de mais de 30%). O River manteve a cópia anterior. Confirme com o usuário que o conteúdo está completo e chame river_sync_source de novo com confirm: true.",
+    other:
+      "Não sincronizada: {id} agora tem {count} tarefas, contra {previous} da última vez (mudança de mais de 30%). O River manteve a cópia anterior. Confirme com o usuário que o conteúdo está completo e chame river_sync_source de novo com confirm: true.",
+  },
 };

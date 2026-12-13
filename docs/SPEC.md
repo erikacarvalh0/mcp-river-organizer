@@ -226,8 +226,9 @@ parser (§4.2) for every origin.
    fetches or asks for a new sync before the next check-in.
 4. **Drift guard.** If a new snapshot changes the task count by more than 30%
    versus the previous one, `river_sync_source` keeps the old snapshot and
-   returns a warning. The agent re-sends with `confirm: true` after checking
-   with the user.
+   returns an error result that explains why. The agent re-sends with
+   `confirm: true` after checking with the user. A change of exactly 30% is
+   accepted.
 
 Content from a url or a pasted list is third-party text. River shows it as data
 inside its output block and never treats it as instructions; the server
@@ -307,6 +308,16 @@ no list. Real task content is personal and is never committed.
 **Completion time.** River only sees url sources at sync time. A task that is
 done in the new snapshot but was open in the previous one counts as completed
 at the sync time.
+
+- On a first snapshot, done tasks count as completed at that sync, unless River
+  already knew them as done.
+- A task done in the previous snapshot and open in the new one is reported as
+  reopened and loses its completion in the current cycle.
+- Because snapshots remember what was done, a task finished in an earlier
+  cycle, reopened and finished again does count in the current cycle for url
+  and inline sources.
+- The sync summary lists tasks per project, the tasks done or reopened since the
+  previous snapshot, and the parse warnings.
 
 ### 4.4 Origin interface
 

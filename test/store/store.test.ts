@@ -281,3 +281,27 @@ describe("Store: state", () => {
     expect(await readFile(store.statePath, "utf8")).toBe("[]");
   });
 });
+
+describe("snapshots", () => {
+  it("saves and loads snapshot content with private permissions", async () => {
+    const { mkdtemp, rm, stat } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const home = await mkdtemp(join(tmpdir(), "river-snap-"));
+    const store = new Store(home);
+    expect(await store.loadSnapshot("pending")).toBeNull();
+    await store.saveSnapshot("pending", "- [ ] a\n");
+    await store.saveSnapshot("pending", "- [x] a\n");
+    expect(await store.loadSnapshot("pending")).toBe("- [x] a\n");
+    expect((await stat(store.snapshotPath("pending"))).mode & 0o777).toBe(0o600);
+    expect((await stat(store.snapshotsDir)).mode & 0o777).toBe(0o700);
+    await rm(home, { recursive: true, force: true });
+  });
+
+  it("refuses source ids that could escape the snapshots directory", () => {
+    const store = new Store("/tmp/river");
+    for (const id of ["../config", "a/b", "", "Upper"]) {
+      expect(() => store.snapshotPath(id)).toThrow(RangeError);
+    }
+  });
+});
