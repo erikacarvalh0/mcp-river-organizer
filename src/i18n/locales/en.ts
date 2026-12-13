@@ -81,6 +81,22 @@ export const en = {
   "task.file_pending": "marking tasks in files comes in a later version",
   "task.done_in_source": "it is checked in the source, so River can't reopen it",
   "task.snapshot_changed": "River's copy of the source changed. Sync it again, then retry",
+  "context.title": "Let's work on:",
+  "context.group": "Group",
+  "context.due": "Due",
+  "context.priority": "Priority",
+  "context.source": "Source",
+  "context.notes": "Notes",
+  "checkin.week_priorities": "Priorities for the week",
+  "checkin.elicit_done": "Anything done? Select the tasks you finished.",
+  "checkin.field_done": "Done",
+  "checkin.elicit_pick": "Want to work on something now?",
+  "checkin.field_pick": "Task",
+  "checkin.not_now": "Not now",
+  "checkin.nothing_open": "Nothing open in this cycle. Enjoy the day!",
+  "checkin.open_tasks": "Open tasks",
+  "checkin.fallback":
+    "Ask the user which numbers they finished and call river_update_tasks with those ids and done: true. Then ask which task they want to work on and call river_pick_task with its id. Numbers and ids:",
 } satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof en;

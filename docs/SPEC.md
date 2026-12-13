@@ -450,8 +450,24 @@ river_checkin
  └─ return final text (+ chosen task context, if any)
 ```
 
-**Elicitation fallback.** If the client doesn't support elicitation (or the user
-cancels), the tool returns the numbered list instead and tells the agent:
+**Forms.**
+
+- Elicit #1 offers up to 50 open tasks, in priority order (§5), as
+  `[project] task`; the values are task ids. Ids that weren't offered are
+  ignored.
+- Elicit #2 offers the top 5 open tasks after the updates, plus "Not now".
+  Picking one adds its context (group, due date, priority, source, notes) to the
+  output, as `river_pick_task` does.
+- Each form waits up to 10 minutes. Declining or cancelling a form changes
+  nothing and the check-in goes on.
+- A tool result reaches the user only when the tool returns, so the forms come
+  before the rendered text; the final text shows the progress after the updates.
+- `scope: "week"` shows 10 priorities under "Priorities for the week".
+- With nothing open, there are no forms: the text says so.
+
+**Elicitation fallback.** If the client doesn't support elicitation (or the
+first form fails to show), the tool returns the numbered list of open tasks
+instead, with a JSON block mapping numbers to ids, and tells the agent:
 "ask the user which numbers to mark as done and call `river_update_tasks`; then
 ask which task to work on and call `river_pick_task`".
 

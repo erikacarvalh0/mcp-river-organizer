@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { type Lang, t } from "../i18n/index.js";
-import { cleanText, renderProgress } from "../render/index.js";
+import { renderProgress, taskLabel } from "../render/index.js";
 import {
   collectTasks,
   projectProgress,
@@ -9,7 +9,7 @@ import {
   type UpdateResult,
   updateTasks,
 } from "../services/index.js";
-import type { Task, UrlOriginOptions } from "../sources/index.js";
+import type { UrlOriginOptions } from "../sources/index.js";
 import { errorResult, textResult, type ToolContext, toolLanguage } from "./context.js";
 import { languageInput, needsSyncText } from "./status.js";
 
@@ -86,6 +86,17 @@ export function registerUpdateTasks(
 }
 
 function render(result: UpdateResult, lang: Lang): string {
+  const sections = updateSections(result, lang);
+  if (result.changed.some((c) => c.outcome !== "unchanged")) {
+    sections.push(renderProgress(projectProgress(result.tasks, result.state), lang));
+  }
+  const writeBack = writeBackSection(result, lang);
+  if (writeBack) sections.push(writeBack);
+  return sections.join("\n\n");
+}
+
+/** What changed and what didn't, one section per outcome. */
+export function updateSections(result: UpdateResult, lang: Lang): string[] {
   const sections: string[] = [];
   for (const outcome of Object.keys(OUTCOME_KEYS) as UpdateOutcome[]) {
     const items = result.changed.filter((c) => c.outcome === outcome).map((c) => c.task);
@@ -94,7 +105,7 @@ function render(result: UpdateResult, lang: Lang): string {
     sections.push(
       [
         ` ${t(OUTCOME_KEYS[outcome], lang, { count: items.length })}`,
-        ...items.map((task) => `  ${icon} ${label(task)}`),
+        ...items.map((task) => `  ${icon} ${taskLabel(task)}`),
       ].join("\n"),
     );
   }
@@ -104,22 +115,16 @@ function render(result: UpdateResult, lang: Lang): string {
         ` ${t("update.problems", lang)}`,
         ...result.problems.map(({ taskId, task, code }) => {
           const text = t(`task.${code}`, lang, { id: taskId });
-          return `  ⚠ ${task ? `${label(task)}: ${text}` : text}`;
+          return `  ⚠ ${task ? `${taskLabel(task)}: ${text}` : text}`;
         }),
       ].join("\n"),
     );
   }
-  if (result.changed.some((c) => c.outcome !== "unchanged")) {
-    sections.push(renderProgress(projectProgress(result.tasks, result.state), lang));
-  }
-  if (result.writeBack.length > 0) {
-    sections.push(
-      `${t("update.write_back", lang)}\n\n${JSON.stringify({ writeBack: result.writeBack }, null, 2)}`,
-    );
-  }
-  return sections.join("\n\n");
+  return sections;
 }
 
-function label(task: Task): string {
-  return `[${cleanText(task.project)}] ${cleanText(task.text)}`;
+/** The writeBack block with its instructions for the agent, if there is one. */
+export function writeBackSection(result: UpdateResult, lang: Lang): string | undefined {
+  if (result.writeBack.length === 0) return undefined;
+  return `${t("update.write_back", lang)}\n\n${JSON.stringify({ writeBack: result.writeBack }, null, 2)}`;
 }
