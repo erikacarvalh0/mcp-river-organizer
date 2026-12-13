@@ -138,4 +138,15 @@ export const ptBR: Record<MessageKey, Message> = {
     other: "Ciclo: {count} dias, de {start} a {end}.",
   },
   "setup.done": 'Tudo pronto! Diga "bom dia" ou use /river quando quiser fazer um check-in.',
+  "render.recap": {
+    one: "Hoje você concluiu 1 tarefa:",
+    other: "Hoje você concluiu {count} tarefas:",
+  },
+  "render.recap_none": "Nada concluído hoje ainda.",
+  "render.tomorrow": "Prioridades de amanhã",
+  "render.planned": "Hoje você planejou começar por: {task}",
+  "checkin.elicit_done_evening":
+    "Mais alguma concluída hoje? Selecione as tarefas que você terminou.",
+  "checkin.elicit_pick_evening": "Quer escolher a primeira tarefa de amanhã?",
+  "checkin.planned_saved": "Amanhã você começa por: {task}",
 };

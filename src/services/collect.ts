@@ -73,7 +73,16 @@ export async function collectTasks(options: CollectOptions): Promise<Collected> 
     }
   }
 
-  state = reconcileCompletions(tasks, state, now.toISOString());
+  const seen = new Set(state.seenSources ?? []);
+  const firstRead = new Set(config.sources.map((s) => s.id).filter((id) => !seen.has(id)));
+  for (const problem of problems) firstRead.delete(problem.sourceId);
+  state = reconcileCompletions(tasks, state, now.toISOString(), firstRead);
+  const read = config.sources
+    .map((s) => s.id)
+    .filter(
+      (id) => seen.has(id) || (firstRead.has(id) && !needsSync.some((n) => n.sourceId === id)),
+    );
+  state = { ...state, seenSources: read };
   return { tasks, state, problems, needsSync };
 
   async function readSource(source: Source): Promise<Task[]> {

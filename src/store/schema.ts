@@ -90,6 +90,11 @@ const cycleRecord = z.object({
   endsAt: isoDate,
   /** taskId -> ISO timestamp of completion */
   completions: z.record(z.string(), isoDateTime).default({}),
+  /**
+   * Completions River found already done the first time it read their source.
+   * They count in progress but not in the evening recap (spec §7).
+   */
+  preexisting: z.array(z.string()).optional(),
 });
 
 /** Metadata of the last content parsed for a url or inline source; the content is a separate file. */
@@ -108,6 +113,10 @@ export const stateSchema = z.object({
   snapshots: z.record(z.string(), snapshotRecord).default({}),
   /** taskId -> ISO timestamp: done marks kept only in River (spec §4.3). */
   localDone: z.record(z.string(), isoDateTime).default({}),
+  /** Sources River has read at least once; a source not listed is read for the first time. */
+  seenSources: z.array(z.string()).optional(),
+  /** The task picked in an evening check-in to start the given day with (spec §7). */
+  plannedTask: z.object({ taskId: z.string(), date: isoDate }).optional(),
 });
 
 export type Origin = z.infer<typeof originSchema>;

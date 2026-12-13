@@ -18,6 +18,7 @@ export {
   type RollResult,
 } from "./cycle.js";
 export {
+  completedOn,
   cycleTasks,
   DEFAULT_PRIORITY_COUNT,
   isDone,

@@ -1,5 +1,6 @@
 import type { Task } from "../sources/index.js";
 import type { State } from "../store/index.js";
+import { localDate } from "./clock.js";
 import { findCompletion, recordCompletion, removeCompletion } from "./cycle.js";
 
 /** A task is done when its source says so or River keeps a local mark (SPEC §4.3). */
@@ -15,14 +16,24 @@ export function isDone(task: Task, state: State): boolean {
  * - A task that is open again loses its completion in the current cycle.
  *   Completions in earlier cycles are history and stay.
  *
+ * Done tasks of a source read for the first time (`firstRead`) are recorded as
+ * pre-existing: they count in progress but not in the evening recap.
+ *
  * Call it after `rollCycles`. Never mutates `state`.
  */
-export function reconcileCompletions(tasks: Task[], state: State, now: string): State {
+export function reconcileCompletions(
+  tasks: Task[],
+  state: State,
+  now: string,
+  firstRead: ReadonlySet<string> = new Set(),
+): State {
   let next = state;
   for (const task of tasks) {
     const completion = findCompletion(next, task.id);
     if (isDone(task, next)) {
-      if (!completion) next = recordCompletion(next, task.id, now);
+      if (!completion) {
+        next = recordCompletion(next, task.id, now, firstRead.has(task.sourceId));
+      }
     } else if (completion?.inCurrentCycle) {
       next = removeCompletion(next, task.id);
     }
@@ -114,4 +125,17 @@ export function todaysPriorities(
     )
     .slice(0, Math.max(0, count))
     .map(({ task, overdue, dueToday }) => ({ task, overdue, dueToday }));
+}
+
+/**
+ * Tasks completed on `date` (YYYY-MM-DD in `timeZone`) and still done, in source
+ * order: the evening recap (SPEC §7).
+ */
+export function completedOn(tasks: Task[], state: State, date: string, timeZone: string): Task[] {
+  const preexisting = new Set(state.cycles.at(-1)?.preexisting ?? []);
+  return tasks.filter((task) => {
+    if (!isDone(task, state) || preexisting.has(task.id)) return false;
+    const completion = findCompletion(state, task.id);
+    return completion !== undefined && localDate(new Date(completion.at), timeZone) === date;
+  });
 }

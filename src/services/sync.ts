@@ -83,7 +83,8 @@ export function syncSnapshot(input: SyncInput): SyncResult {
       // A first snapshot counts its done tasks too, unless River already knew them.
       const isNew = previous ? !previousDone.has(task.id) : !completion;
       if (isNew && !completion?.inCurrentCycle) {
-        next = recordCompletion(next, task.id, now);
+        // On a first snapshot River can't tell when they were done.
+        next = recordCompletion(next, task.id, now, !previous);
         completed.push(task);
       }
     } else {

@@ -136,6 +136,13 @@ export const en = {
     other: "Cycle: {count} days, from {start} to {end}.",
   },
   "setup.done": 'All set! Say "good morning" or run /river whenever you want a check-in.',
+  "render.recap": { one: "Today you finished 1 task:", other: "Today you finished {count} tasks:" },
+  "render.recap_none": "Nothing finished today yet.",
+  "render.tomorrow": "Tomorrow's priorities",
+  "render.planned": "Today you planned to start with: {task}",
+  "checkin.elicit_done_evening": "Anything else done today? Select the tasks you finished.",
+  "checkin.elicit_pick_evening": "Want to pick tomorrow's first task?",
+  "checkin.planned_saved": "Tomorrow you'll start with: {task}",
 } satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof en;
