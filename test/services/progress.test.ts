@@ -173,6 +173,38 @@ describe("todaysPriorities", () => {
     expect(second).toMatchObject({ overdue: false, dueToday: true });
   });
 
+  it("shares the slots across projects, round-robin, in rank order", () => {
+    const tasks = [
+      ...["a1", "a2", "a3", "a4", "a5", "a6"].map((id) => task(id, { project: "a", priority: 1 })),
+      task("b1", { project: "b" }),
+      task("b2", { project: "b" }),
+      task("c1", { project: "c", priority: 2 }),
+    ];
+    expect(pick(tasks)).toEqual(["a1", "a2", "c1", "b1", "b2"]);
+  });
+
+  it("fills the slots from one project when the others run out", () => {
+    const tasks = [
+      ...["a1", "a2", "a3", "a4"].map((id) => task(id, { project: "a", priority: 1 })),
+      task("b1", { project: "b" }),
+    ];
+    expect(pick(tasks)).toEqual(["a1", "a2", "a3", "a4", "b1"]);
+    expect(pick(tasks, 3)).toEqual(["a1", "a2", "b1"]);
+  });
+
+  it("keeps every overdue and due-today task first, whatever the project", () => {
+    const tasks = [
+      ...["a1", "a2", "a3"].map((id) => task(id, { project: "a", due: "2026-12-01" })),
+      task("a-today", { project: "a", due: TODAY }),
+      task("a-p1", { project: "a", priority: 1 }),
+      task("b1", { project: "b" }),
+      task("c1", { project: "c" }),
+    ];
+    expect(pick(tasks)).toEqual(["a1", "a2", "a3", "a-today", "a-p1"]);
+    expect(pick(tasks, 7)).toEqual(["a1", "a2", "a3", "a-today", "a-p1", "b1", "c1"]);
+    expect(pick(tasks, 2)).toEqual(["a1", "a2"]);
+  });
+
   it("returns nothing for a zero or negative count", () => {
     expect(pick([task("a")], 0)).toEqual([]);
     expect(pick([task("a")], -1)).toEqual([]);
