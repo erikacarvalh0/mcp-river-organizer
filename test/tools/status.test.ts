@@ -110,7 +110,7 @@ describe("river_status", () => {
         "  2. [side-project] Review it with a friend   !1",
         "  3. [career] Update the portfolio README     !1",
         "  4. [travel] Book the train                  até 05/01 · !2",
-        "  5. [travel] Book the train                  até 05/01 · !2",
+        "  5. [career] Send two applications",
       ].join("\n"),
     );
   });

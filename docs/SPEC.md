@@ -397,6 +397,13 @@ From the open tasks, River picks the top N (default 5), sorted by:
 3. priority `!1`, then `!2`, then `!3`, then no priority
 4. source order (sources in config order, then line order)
 
+Overdue and due-today tasks always take the first slots, whatever their
+project. The remaining slots go round-robin across projects: one task per
+project per round, projects in the order of their best-ranked task, each
+project's tasks in the order above. A project takes more than its share only
+when the others have no open task left. The list is shown in the order above.
+This keeps one project with many `!1` tasks from filling the whole list.
+
 ---
 
 ## 6. MCP surface
@@ -707,6 +714,7 @@ Each story is one pull request.
 | 2026-12-12 | The MVP's first real source is a Claude Doc, read through the agent (§4.1).                                                   |
 | 2026-12-12 | One generic `list` source with `file`, `url` and `inline` origins replaces the `markdown` and `claude-doc` source types (§4). |
 | 2026-12-12 | Claude implements and opens PRs; Erika reviews and merges.                                                                    |
+| 2026-12-14 | Priorities share their slots round-robin across projects; overdue and due-today tasks still come first (§5).                  |
 | 2026-12-14 | A `DD/MM` due date takes the occurrence closest to the cycle start, so a date just past is overdue (§4.2).                    |
 
 ## 14. Open questions
