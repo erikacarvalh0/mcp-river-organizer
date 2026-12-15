@@ -35,6 +35,8 @@ export interface SyncInput {
   now: string;
   /** Accept a snapshot even when the drift guard would refuse it. */
   confirm?: boolean;
+  /** The source's own version for this content, if the agent knows it. */
+  version?: string;
 }
 
 export type SyncResult =
@@ -61,7 +63,7 @@ export type SyncResult =
  * @throws ListParseError when the content has no task.
  */
 export function syncSnapshot(input: SyncInput): SyncResult {
-  const { state, sourceId, content, via, now, confirm = false } = input;
+  const { state, sourceId, content, via, now, confirm = false, version } = input;
   const cycleStart = state.cycles.at(-1)?.startedAt;
   if (!cycleStart) throw new Error("No current cycle: call rollCycles first.");
 
@@ -101,6 +103,7 @@ export function syncSnapshot(input: SyncInput): SyncResult {
     taskCount: newCount,
     doneIds: parsed.tasks.filter((t) => t.done).map((t) => t.id),
   };
+  if (version !== undefined) snapshot.version = version;
   next = { ...next, snapshots: { ...next.snapshots, [sourceId]: snapshot } };
   return {
     status: "saved",
@@ -109,5 +112,24 @@ export function syncSnapshot(input: SyncInput): SyncResult {
     completed,
     reopened,
     unchanged: previous?.contentHash === hash,
+  };
+}
+
+/**
+ * Renews a snapshot whose source the agent reports unchanged (SPEC §4.1): same
+ * `version` as the stored one. Only `syncedAt` moves, so the content is not
+ * sent again. Returns undefined when there is no snapshot with that version.
+ */
+export function renewSnapshot(
+  state: State,
+  sourceId: string,
+  version: string,
+  now: string,
+): State | undefined {
+  const previous = state.snapshots[sourceId];
+  if (previous?.version === undefined || previous.version !== version) return undefined;
+  return {
+    ...state,
+    snapshots: { ...state.snapshots, [sourceId]: { ...previous, syncedAt: now } },
   };
 }

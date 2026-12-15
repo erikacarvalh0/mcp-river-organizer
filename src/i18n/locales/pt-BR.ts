@@ -50,6 +50,9 @@ export const ptBR: Record<MessageKey, Message> = {
     other: "Reabertas ({count}):",
   },
   "sync.warnings": "Avisos:",
+  "sync.unchanged": "{id} não mudou: o River mantém a cópia que tem.",
+  "sync.content_required":
+    "O River não tem uma cópia de {id} nessa versão: envie o conteúdo completo, com a versão.",
   "sync.drift": {
     one: "Não sincronizada: {id} agora tem 1 tarefa, contra {previous} da última vez (mudança de mais de 30%). O River manteve a cópia anterior. Confirme com o usuário que o conteúdo está completo e chame river_sync_source de novo com confirm: true.",
     other:

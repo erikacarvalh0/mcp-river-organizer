@@ -77,12 +77,17 @@ async function status(language?: string, clock: Clock = MORNING) {
 const BANNER_LINES = 5;
 const body = (text: string) => text.split("\n").slice(BANNER_LINES).join("\n");
 
-async function syncSource(sourceId: string, content: string, clock: Clock = MORNING) {
+async function syncSource(
+  sourceId: string,
+  content: string | undefined,
+  clock: Clock = MORNING,
+  version?: string,
+) {
   const server = createServer({ home, clock });
   const c = new Client({ name: "test", version: "0.0.0" });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(b), c.connect(a)]);
-  await c.callTool({ name: "river_sync_source", arguments: { sourceId, content } });
+  await c.callTool({ name: "river_sync_source", arguments: { sourceId, content, version } });
   await c.close();
 }
 
@@ -187,6 +192,29 @@ describe("river_status", () => {
 
     const later = fixedClock("2026-12-09T12:11:00Z", "America/Sao_Paulo");
     expect((await status("en", later)).text).toMatch(/^River needs these sources/);
+  });
+
+  it("gives the last version in needsSync, and a version-only sync makes it fresh", async () => {
+    served = { type: "text/html", body: "<html>a doc</html>" };
+    const url = {
+      id: "doc",
+      type: "list",
+      origin: { kind: "url", url: `${base}/doc` },
+      writeBack: "agent",
+    } as const;
+    await store.saveConfig(config([url]));
+    await syncSource("doc", "# Doc\n\n## reading\n- [ ] Finish the novel\n", MORNING, "7");
+
+    const later = fixedClock("2026-12-09T12:11:00Z", "America/Sao_Paulo");
+    const stale = await status("en", later);
+    const json = JSON.parse(stale.text.slice(stale.text.indexOf("{"))) as {
+      needsSync: { lastVersion?: string; instructions: string }[];
+    };
+    expect(json.needsSync[0]?.lastVersion).toBe("7");
+    expect(json.needsSync[0]?.instructions).toContain("send `version` alone");
+
+    await syncSource("doc", undefined, later, "7");
+    expect((await status("en", later)).text).toContain("  1. [reading] Finish the novel");
   });
 
   it("shows the previous copy when a fetched source changed too much", async () => {

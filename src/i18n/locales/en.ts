@@ -49,6 +49,9 @@ export const en = {
     other: "Open again ({count}):",
   },
   "sync.warnings": "Warnings:",
+  "sync.unchanged": "{id} is unchanged: River keeps its copy.",
+  "sync.content_required":
+    "River has no copy of {id} at that version: send the full content, with the version.",
   "sync.drift": {
     one: "Not synced: {id} now has 1 task, against {previous} last time (a change of more than 30%). River kept the previous copy. Check with the user that the content is complete, then call river_sync_source again with confirm: true.",
     other:

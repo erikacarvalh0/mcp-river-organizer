@@ -8,6 +8,8 @@ export interface NeedsSync {
   reason: NeedsSyncReason;
   /** HTTP status, for `http_status`. */
   status?: number;
+  /** The version of River's current copy, when known: the same version needs no content. */
+  lastVersion?: string;
   /** What the agent must do, in English: the agent reads it, not the user. */
   instructions: string;
 }

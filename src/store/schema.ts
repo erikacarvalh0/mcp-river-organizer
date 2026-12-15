@@ -104,6 +104,8 @@ const snapshotRecord = z.object({
   contentHash: z.string().regex(/^sha256:[0-9a-f]{64}$/),
   taskCount: z.int().min(0),
   doneIds: z.array(z.string()).default([]),
+  /** The source's own version (a Claude Doc's revision), when the agent sent one. */
+  version: z.string().min(1).max(200).optional(),
 });
 
 export const stateSchema = z.object({

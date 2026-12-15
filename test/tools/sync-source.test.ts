@@ -62,6 +62,7 @@ describe("river_sync_source", () => {
     expect(Object.keys(tool!.inputSchema.properties ?? {})).toEqual([
       "sourceId",
       "content",
+      "version",
       "confirm",
     ]);
   });
@@ -89,6 +90,52 @@ describe("river_sync_source", () => {
       syncedAt: "2026-12-09T09:00:00.000Z",
     });
     expect(state.cycles).toHaveLength(1);
+  });
+
+  it("stores the source's version with the snapshot", async () => {
+    await store.saveConfig(CONFIG);
+    await connect();
+    await call({ sourceId: "pending", content: DOC, version: "284" });
+    expect((await store.loadState()).snapshots.pending?.version).toBe("284");
+  });
+
+  it("renews the snapshot when the version is unchanged, with no content", async () => {
+    await store.saveConfig(CONFIG);
+    await connect(fixedClock("2026-12-09T09:00:00Z"));
+    await call({ sourceId: "pending", content: DOC, version: "284" });
+    await client.close();
+
+    await connect(fixedClock("2026-12-09T10:00:00Z"));
+    expect(await call({ sourceId: "pending", version: "284" })).toEqual({
+      text: "pending is unchanged: River keeps its copy.",
+      isError: false,
+    });
+    const snapshot = (await store.loadState()).snapshots.pending;
+    expect(snapshot).toMatchObject({ syncedAt: "2026-12-09T10:00:00.000Z", version: "284" });
+    expect(await store.loadSnapshot("pending")).toBe(DOC);
+  });
+
+  it.each([
+    ["a different version", { version: "285" }],
+    ["no version", {}],
+  ])("asks for the content when the call has %s", async (_, args) => {
+    await store.saveConfig(CONFIG);
+    await connect();
+    await call({ sourceId: "pending", content: DOC, version: "284" });
+    const before = (await store.loadState()).snapshots.pending;
+    const { text, isError } = await call({ sourceId: "pending", ...args });
+    expect(isError).toBe(true);
+    expect(text).toBe(
+      "River has no copy of pending at that version: send the full content, with the version.",
+    );
+    expect((await store.loadState()).snapshots.pending).toEqual(before);
+  });
+
+  it("asks for the content when the snapshot was stored without a version", async () => {
+    await store.saveConfig(CONFIG);
+    await connect();
+    await call({ sourceId: "pending", content: DOC });
+    expect((await call({ sourceId: "pending", version: "284" })).isError).toBe(true);
   });
 
   it("stores inline lists, which the inline origin reads back", async () => {
