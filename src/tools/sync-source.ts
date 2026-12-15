@@ -2,7 +2,13 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { type Lang, t } from "../i18n/index.js";
 import { cleanText } from "../render/index.js";
-import { rollCycles, type SyncResult, syncSnapshot, today } from "../services/index.js";
+import {
+  renewSnapshot,
+  rollCycles,
+  type SyncResult,
+  syncSnapshot,
+  today,
+} from "../services/index.js";
 import type { Task } from "../sources/index.js";
 import { type ToolContext, errorResult, textResult, toolLanguage } from "./context.js";
 
@@ -11,7 +17,17 @@ export const syncSourceInput = {
   content: z
     .string()
     .max(2 * 1024 * 1024)
-    .describe("The source's full content as Markdown, verbatim: every heading and list item."),
+    .optional()
+    .describe(
+      "The source's full content as Markdown, verbatim: every heading and list item. " +
+        "Leave it out only when `version` equals the `lastVersion` from needsSync.",
+    ),
+  version: z
+    .string()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe("The source's own version or revision (a Claude Doc's rev), when it shows one."),
   confirm: z
     .boolean()
     .optional()
@@ -26,10 +42,11 @@ export function registerSyncSource(server: McpServer, context: ToolContext): voi
       title: "Sync a River source",
       description:
         "Stores the current content of a url or inline task source, as Markdown. " +
-        "Call it when another River tool returns needsSync, with the content copied verbatim.",
+        "Call it when another River tool returns needsSync, with the content copied verbatim. " +
+        "When the source's version equals needsSync's lastVersion, send the version alone.",
       inputSchema: syncSourceInput,
     },
-    async ({ sourceId, content, confirm }) => {
+    async ({ sourceId, content, version, confirm }) => {
       let lang: Lang = "en";
       try {
         const config = await context.store.loadConfig();
@@ -48,6 +65,17 @@ export function registerSyncSource(server: McpServer, context: ToolContext): voi
           config.cycle,
           today(context.clock),
         );
+        if (content === undefined) {
+          const renewed =
+            version === undefined
+              ? undefined
+              : renewSnapshot(rolled.state, sourceId, version, now.toISOString());
+          if (!renewed || (await context.store.loadSnapshot(sourceId)) === null) {
+            return textResult(t("sync.content_required", lang, { id: sourceId }), true);
+          }
+          await context.store.saveState(renewed);
+          return textResult(t("sync.unchanged", lang, { id: sourceId }));
+        }
         const result = syncSnapshot({
           state: rolled.state,
           sourceId,
@@ -55,6 +83,7 @@ export function registerSyncSource(server: McpServer, context: ToolContext): voi
           via: source.origin.kind === "inline" ? "inline" : "agent",
           now: now.toISOString(),
           confirm: confirm ?? false,
+          ...(version === undefined ? {} : { version }),
         });
         if (result.status === "drift") {
           return textResult(

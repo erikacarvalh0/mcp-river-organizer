@@ -110,7 +110,8 @@ export async function collectTasks(options: CollectOptions): Promise<Collected> 
 
     const read = await readUrl(sourceId, url, options.fetch);
     if ("needsSync" in read) {
-      needsSync.push(read.needsSync);
+      const lastVersion = snapshot?.version;
+      needsSync.push(lastVersion ? { ...read.needsSync, lastVersion } : read.needsSync);
       return [];
     }
     const result = syncSnapshot({

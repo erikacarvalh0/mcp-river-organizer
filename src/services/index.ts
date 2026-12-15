@@ -34,6 +34,7 @@ export {
   DRIFT_THRESHOLD,
   isDrift,
   isFresh,
+  renewSnapshot,
   SNAPSHOT_MAX_AGE_MS,
   type SyncInput,
   type SyncResult,
