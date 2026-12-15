@@ -180,10 +180,12 @@ describe("parseList: tasks and markers", () => {
     expect(texts("- Wow!1 great\n- !4 nope")).toEqual(["Wow!1 great", "!4 nope"]);
   });
 
-  it("resolves DD/MM to the next occurrence on or after the cycle start", () => {
+  it("resolves DD/MM to the occurrence closest to the cycle start", () => {
     const due = (marker: string) => parse(`- task (até ${marker})`).tasks[0]!.due;
     expect(due("08/12")).toBe("2026-12-08");
-    expect(due("07/12")).toBe("2027-12-07");
+    expect(due("07/12")).toBe("2026-12-07");
+    expect(due("10/11")).toBe("2026-11-10");
+    expect(due("08/06")).toBe("2027-06-08");
     expect(due("5/1")).toBe("2027-01-05");
     expect(due("29/02")).toBe("2028-02-29");
     expect(due("01/03/2026")).toBe("2026-03-01");
