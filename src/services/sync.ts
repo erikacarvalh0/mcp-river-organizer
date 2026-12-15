@@ -37,6 +37,8 @@ export interface SyncInput {
   confirm?: boolean;
   /** The source's own version for this content, if the agent knows it. */
   version?: string;
+  /** The content is River's copy with a patch applied, not a full copy (SPEC §4.1). */
+  patched?: boolean;
 }
 
 export type SyncResult =
@@ -63,7 +65,7 @@ export type SyncResult =
  * @throws ListParseError when the content has no task.
  */
 export function syncSnapshot(input: SyncInput): SyncResult {
-  const { state, sourceId, content, via, now, confirm = false, version } = input;
+  const { state, sourceId, content, via, now, confirm = false, version, patched = false } = input;
   const cycleStart = state.cycles.at(-1)?.startedAt;
   if (!cycleStart) throw new Error("No current cycle: call rollCycles first.");
 
@@ -104,6 +106,13 @@ export function syncSnapshot(input: SyncInput): SyncResult {
     doneIds: parsed.tasks.filter((t) => t.done).map((t) => t.id),
   };
   if (version !== undefined) snapshot.version = version;
+  if (patched) {
+    if (previous?.fullSyncedAt !== undefined) snapshot.fullSyncedAt = previous.fullSyncedAt;
+    snapshot.patches = (previous?.patches ?? 0) + 1;
+  } else {
+    snapshot.fullSyncedAt = now;
+    snapshot.patches = 0;
+  }
   next = { ...next, snapshots: { ...next.snapshots, [sourceId]: snapshot } };
   return {
     status: "saved",

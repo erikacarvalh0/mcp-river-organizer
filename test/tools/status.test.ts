@@ -208,9 +208,11 @@ describe("river_status", () => {
     const later = fixedClock("2026-12-09T12:11:00Z", "America/Sao_Paulo");
     const stale = await status("en", later);
     const json = JSON.parse(stale.text.slice(stale.text.indexOf("{"))) as {
-      needsSync: { lastVersion?: string; instructions: string }[];
+      needsSync: { lastVersion?: string; acceptsPatch?: boolean; instructions: string }[];
     };
     expect(json.needsSync[0]?.lastVersion).toBe("7");
+    expect(json.needsSync[0]?.acceptsPatch).toBe(true);
+    expect(json.needsSync[0]?.instructions).toContain("you may send `edits` instead of `content`");
     expect(json.needsSync[0]?.instructions).toContain("send `version` alone");
 
     await syncSource("doc", undefined, later, "7");

@@ -1,8 +1,13 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { type Lang, t } from "../i18n/index.js";
+import { type Lang, type MessageKey, t } from "../i18n/index.js";
 import { cleanText } from "../render/index.js";
 import {
+  acceptsPatch,
+  applyEdits,
+  type Edit,
+  PATCH_MAX_CHAIN,
+  PATCH_MAX_EDITS,
   renewSnapshot,
   rollCycles,
   type SyncResult,
@@ -10,6 +15,7 @@ import {
   today,
 } from "../services/index.js";
 import type { Task } from "../sources/index.js";
+import type { State } from "../store/index.js";
 import { type ToolContext, errorResult, textResult, toolLanguage } from "./context.js";
 
 export const syncSourceInput = {
@@ -20,7 +26,29 @@ export const syncSourceInput = {
     .optional()
     .describe(
       "The source's full content as Markdown, verbatim: every heading and list item. " +
-        "Leave it out only when `version` equals the `lastVersion` from needsSync.",
+        "Leave it out when `version` equals the `lastVersion` from needsSync, or when sending `edits`.",
+    ),
+  edits: z
+    .array(
+      z.object({
+        old: z.string().min(1).max(65_536).describe("Exact text in River's copy, once."),
+        new: z.string().max(65_536).describe("What replaces it; empty deletes it."),
+      }),
+    )
+    .min(1)
+    .max(PATCH_MAX_EDITS)
+    .optional()
+    .describe(
+      "Instead of `content`, when needsSync says acceptsPatch: replacements to the exact " +
+        "Markdown you sent with `baseVersion`, applied in order. Needs `baseVersion` and `version`.",
+    ),
+  baseVersion: z
+    .string()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe(
+      "With `edits`: the version of the copy the edits apply to (needsSync's lastVersion).",
     ),
   version: z
     .string()
@@ -43,10 +71,11 @@ export function registerSyncSource(server: McpServer, context: ToolContext): voi
       description:
         "Stores the current content of a url or inline task source, as Markdown. " +
         "Call it when another River tool returns needsSync, with the content copied verbatim. " +
-        "When the source's version equals needsSync's lastVersion, send the version alone.",
+        "When the source's version equals needsSync's lastVersion, send the version alone; " +
+        "when it changed and needsSync says acceptsPatch, you may send edits instead of content.",
       inputSchema: syncSourceInput,
     },
-    async ({ sourceId, content, version, confirm }) => {
+    async ({ sourceId, content, edits, baseVersion, version, confirm }) => {
       let lang: Lang = "en";
       try {
         const config = await context.store.loadConfig();
@@ -65,6 +94,22 @@ export function registerSyncSource(server: McpServer, context: ToolContext): voi
           config.cycle,
           today(context.clock),
         );
+        if (edits !== undefined) {
+          if (content !== undefined) {
+            return textResult(t("sync.patch_with_content", lang), true);
+          }
+          const patched = await patchContent(context, rolled.state, {
+            sourceId,
+            edits,
+            baseVersion,
+            version,
+            now,
+            lang,
+          });
+          if (!patched.ok) return textResult(patched.message, true);
+          content = patched.content;
+        }
+        const isPatch = edits !== undefined;
         if (content === undefined) {
           const renewed =
             version === undefined
@@ -84,6 +129,7 @@ export function registerSyncSource(server: McpServer, context: ToolContext): voi
           now: now.toISOString(),
           confirm: confirm ?? false,
           ...(version === undefined ? {} : { version }),
+          patched: isPatch,
         });
         if (result.status === "drift") {
           return textResult(
@@ -103,6 +149,46 @@ export function registerSyncSource(server: McpServer, context: ToolContext): voi
       }
     },
   );
+}
+
+interface PatchRequest {
+  sourceId: string;
+  edits: Edit[];
+  baseVersion: string | undefined;
+  version: string | undefined;
+  now: Date;
+  lang: Lang;
+}
+
+/**
+ * River's copy with `edits` applied (SPEC §4.1), or why the patch is refused.
+ * Every refusal leaves the snapshot as it was and asks for the full content.
+ */
+async function patchContent(
+  context: ToolContext,
+  state: State,
+  { sourceId, edits, baseVersion, version, now, lang }: PatchRequest,
+): Promise<{ ok: true; content: string } | { ok: false; message: string }> {
+  const refuse = (key: MessageKey, vars: Record<string, string | number> = {}) => ({
+    ok: false as const,
+    message: t(key, lang, { id: sourceId, ...vars }),
+  });
+  if (baseVersion === undefined || version === undefined || baseVersion === version) {
+    return refuse("sync.patch_needs_versions");
+  }
+  const snapshot = state.snapshots[sourceId];
+  const stored = await context.store.loadSnapshot(sourceId);
+  if (snapshot?.version !== baseVersion || stored === null) {
+    return refuse("sync.patch_base_mismatch", { base: baseVersion });
+  }
+  if (!acceptsPatch(snapshot, now)) {
+    return refuse("sync.patch_full_required", { max: PATCH_MAX_CHAIN });
+  }
+  const result = applyEdits(stored, edits);
+  if (result.ok) return result;
+  return result.code === "edit_not_found"
+    ? refuse("sync.edit_not_found", { n: result.index + 1 })
+    : refuse("sync.edit_ambiguous", { n: result.index + 1, count: result.count });
 }
 
 function summary(sourceId: string, result: Extract<SyncResult, { status: "saved" }>, lang: Lang) {
