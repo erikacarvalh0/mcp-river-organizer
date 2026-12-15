@@ -57,7 +57,7 @@ interface Line {
  * Parses Markdown into tasks (SPEC §4.2). Headings give the project and group,
  * list items give the tasks, and markers give priority and due dates.
  *
- * @param cycleStart YYYY-MM-DD; a `DD/MM` due date is the next one on or after it.
+ * @param cycleStart YYYY-MM-DD; a `DD/MM` due date is the occurrence closest to it.
  * @throws ListParseError when the content has no task.
  */
 export function parseList(markdown: string, sourceId: string, cycleStart: string): ParseResult {
@@ -277,7 +277,10 @@ function readTaskMarkers(
   return { text: normalize(text), ...result };
 }
 
-/** `DD/MM` (next occurrence on or after cycleStart) or `DD/MM/YYYY`. */
+/**
+ * `DD/MM/YYYY`, or `DD/MM` in the year that puts it closest to cycleStart: a
+ * date a few days before the cycle is overdue, not due next year.
+ */
 function dayMonthDate(value: string, cycleStart: string): string | undefined {
   const match = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(value.trim());
   if (!match) return undefined;
@@ -288,12 +291,17 @@ function dayMonthDate(value: string, cycleStart: string): string | undefined {
     return isValidDate(date) ? date : undefined;
   }
   const startYear = Number(cycleStart.slice(0, 4));
-  // Eight years always reach a 29/02.
-  for (let year = startYear; year <= startYear + 8; year++) {
+  const start = Date.parse(cycleStart);
+  let best: { date: string; distance: number } | undefined;
+  // Eight years either way always reach a 29/02.
+  for (let year = startYear - 8; year <= startYear + 8; year++) {
     const date = isoDate(year, month, day);
-    if (isValidDate(date) && date >= cycleStart) return date;
+    if (!isValidDate(date)) continue;
+    const distance = Math.abs(Date.parse(date) - start);
+    // Ties go to the later date: years run in ascending order.
+    if (!best || distance <= best.distance) best = { date, distance };
   }
-  return undefined;
+  return best?.date;
 }
 
 function isoDate(year: number, month: number, day: number): string {
