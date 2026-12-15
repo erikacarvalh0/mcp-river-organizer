@@ -106,6 +106,10 @@ const snapshotRecord = z.object({
   doneIds: z.array(z.string()).default([]),
   /** The source's own version (a Claude Doc's revision), when the agent sent one. */
   version: z.string().min(1).max(200).optional(),
+  /** When the agent last sent the full content; patches build on that copy. */
+  fullSyncedAt: isoDateTime.optional(),
+  /** Patches applied since that full copy. */
+  patches: z.int().min(0).optional(),
 });
 
 export const stateSchema = z.object({

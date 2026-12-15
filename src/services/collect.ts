@@ -13,6 +13,7 @@ import type { Clock } from "./clock.js";
 import { today } from "./clock.js";
 import { rollCycles } from "./cycle.js";
 import { reconcileCompletions } from "./progress.js";
+import { acceptsPatch } from "./patch.js";
 import { isFresh, syncSnapshot } from "./sync.js";
 
 export type SourceProblemCode =
@@ -111,7 +112,11 @@ export async function collectTasks(options: CollectOptions): Promise<Collected> 
     const read = await readUrl(sourceId, url, options.fetch);
     if ("needsSync" in read) {
       const lastVersion = snapshot?.version;
-      needsSync.push(lastVersion ? { ...read.needsSync, lastVersion } : read.needsSync);
+      needsSync.push(
+        lastVersion
+          ? { ...read.needsSync, lastVersion, acceptsPatch: acceptsPatch(snapshot, now) }
+          : read.needsSync,
+      );
       return [];
     }
     const result = syncSnapshot({

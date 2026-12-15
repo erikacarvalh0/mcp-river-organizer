@@ -49,6 +49,17 @@ export const en = {
     other: "Open again ({count}):",
   },
   "sync.warnings": "Warnings:",
+  "sync.patch_with_content": "Send either content or edits, not both.",
+  "sync.patch_needs_versions":
+    "Edits for {id} need baseVersion (the version they apply to) and version (the source's version now), and the two must differ. Nothing was applied.",
+  "sync.patch_base_mismatch":
+    "River's copy of {id} is not at version {base}. Nothing was applied: send the full content, with the version.",
+  "sync.patch_full_required":
+    "River needs a full copy of {id} now (the last one is over a day old, or {max} patches were applied on it). Nothing was applied: send the full content, with the version.",
+  "sync.edit_not_found":
+    "Edit {n} for {id}: its old text is not in River's copy. Nothing was applied: send the full content, with the version.",
+  "sync.edit_ambiguous":
+    "Edit {n} for {id}: its old text occurs {count} times in River's copy. Nothing was applied: add surrounding lines to make it unique, or send the full content.",
   "sync.unchanged": "{id} is unchanged: River keeps its copy.",
   "sync.content_required":
     "River has no copy of {id} at that version: send the full content, with the version.",

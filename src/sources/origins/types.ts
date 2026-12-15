@@ -10,6 +10,8 @@ export interface NeedsSync {
   status?: number;
   /** The version of River's current copy, when known: the same version needs no content. */
   lastVersion?: string;
+  /** River takes `edits` against its copy at `lastVersion` instead of the full content. */
+  acceptsPatch?: boolean;
   /** What the agent must do, in English: the agent reads it, not the user. */
   instructions: string;
 }

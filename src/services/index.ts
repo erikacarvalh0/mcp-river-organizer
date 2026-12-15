@@ -30,6 +30,15 @@ export {
   todaysPriorities,
 } from "./progress.js";
 export {
+  acceptsPatch,
+  applyEdits,
+  type Edit,
+  PATCH_MAX_AGE_MS,
+  PATCH_MAX_CHAIN,
+  PATCH_MAX_EDITS,
+  type PatchResult,
+} from "./patch.js";
+export {
   contentHash,
   DRIFT_THRESHOLD,
   isDrift,

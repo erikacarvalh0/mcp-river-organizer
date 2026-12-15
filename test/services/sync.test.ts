@@ -36,6 +36,8 @@ describe("syncSnapshot", () => {
       contentHash: contentHash(content),
       taskCount: 2,
       doneIds: [result.parsed.tasks[1]!.id],
+      fullSyncedAt: T1,
+      patches: 0,
     });
     expect(texts(result.completed)).toEqual(["b"]);
     expect(findCompletion(result.state, result.parsed.tasks[1]!.id)?.at).toBe(T1);

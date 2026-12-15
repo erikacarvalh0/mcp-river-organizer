@@ -23,7 +23,8 @@ When a tool result contains `needsSync`, read each listed source with your own
 tools, convert it to Markdown exactly as instructed (verbatim, nothing dropped)
 and call `river_sync_source`, then call the original tool again. Pass the
 source's version (a Claude Doc's `rev`) as `version`; when it equals
-`lastVersion`, send `version` alone, without the content.
+`lastVersion`, send `version` alone, without the content. When it changed and
+`acceptsPatch` is true, you may send `edits` instead, as the instructions say.
 When a tool result contains `writeBack`, apply every change with your own tools
 before replying, and report failures with `river_update_tasks`
 (`writeBackFailed: true`).

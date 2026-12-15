@@ -50,6 +50,17 @@ export const ptBR: Record<MessageKey, Message> = {
     other: "Reabertas ({count}):",
   },
   "sync.warnings": "Avisos:",
+  "sync.patch_with_content": "Envie o conteúdo ou as edições, não os dois.",
+  "sync.patch_needs_versions":
+    "As edições de {id} precisam de baseVersion (a versão a que se aplicam) e de version (a versão atual da fonte), e as duas devem ser diferentes. Nada foi aplicado.",
+  "sync.patch_base_mismatch":
+    "A cópia de {id} no River não está na versão {base}. Nada foi aplicado: envie o conteúdo completo, com a versão.",
+  "sync.patch_full_required":
+    "O River precisa de uma cópia completa de {id} agora (a última tem mais de um dia, ou já recebeu {max} edições). Nada foi aplicado: envie o conteúdo completo, com a versão.",
+  "sync.edit_not_found":
+    "Edição {n} de {id}: o texto antigo não está na cópia do River. Nada foi aplicado: envie o conteúdo completo, com a versão.",
+  "sync.edit_ambiguous":
+    "Edição {n} de {id}: o texto antigo aparece {count} vezes na cópia do River. Nada foi aplicado: inclua linhas vizinhas para torná-lo único, ou envie o conteúdo completo.",
   "sync.unchanged": "{id} não mudou: o River mantém a cópia que tem.",
   "sync.content_required":
     "O River não tem uma cópia de {id} nessa versão: envie o conteúdo completo, com a versão.",
