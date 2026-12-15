@@ -145,6 +145,19 @@ describe("parseList: headings", () => {
     ]);
   });
 
+  it("takes baixa and low off the heading name without setting a priority", () => {
+    const { tasks } = parse("Intro.\n## A\n### Calls — baixa (1/3)\n- one\n### Mail - Low\n- two");
+    expect(tasks.map((t) => [t.group, t.priority])).toEqual([
+      ["Calls", undefined],
+      ["Mail", undefined],
+    ]);
+  });
+
+  it("keeps task ids when a group's priority word changes", () => {
+    const id = (word: string) => parse(`Intro.\n## A\n### G — ${word}\n- x`).tasks[0]!.id;
+    expect(new Set(["urgente", "alta", "média", "baixa"].map(id)).size).toBe(1);
+  });
+
   it("does not take an unknown word after a dash as a priority", () => {
     const { tasks } = parse("Intro.\n## Trip — Lisbon\n- pack");
     expect(tasks[0]).toMatchObject({ project: "Trip — Lisbon" });

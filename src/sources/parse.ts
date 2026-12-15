@@ -27,13 +27,20 @@ const PRIORITY_MARKER = /(^|\s)!([1-3])(?=\s|$)/;
 const ISO_DUE = /(^|\s)due:(\S+)/i;
 const DAY_MONTH_DUE = /\(\s*(?:até|ate|until)\s+([^)]*?)\s*\)/i;
 
-const PRIORITY_WORDS: Record<string, Priority> = {
+/**
+ * Priority words a heading may end with. `null` marks a word River knows but
+ * that sets no priority: it is still taken off the name, so changing a
+ * group's priority never changes its tasks' ids.
+ */
+const PRIORITY_WORDS: Record<string, Priority | null> = {
   urgente: 1,
   urgent: 1,
   alta: 2,
   high: 2,
   media: 3,
   medium: 3,
+  baixa: null,
+  low: null,
 };
 
 /** `due` and `priority` set by a heading, inherited by the tasks under it. */
@@ -202,7 +209,7 @@ function parseHeading(line: Line, cycleStart: string, warnings: ParseWarning[]):
     const priority = HEADING_PRIORITY.exec(name);
     const value = priority ? PRIORITY_WORDS[foldWord(priority[1]!)] : undefined;
     if (priority && value !== undefined) {
-      inherited.priority ??= value;
+      if (value !== null) inherited.priority ??= value;
       name = name.slice(0, priority.index).trimEnd();
       changed = true;
     }

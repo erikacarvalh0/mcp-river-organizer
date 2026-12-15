@@ -258,14 +258,14 @@ instructions tell the agent the same.
 
 **Markers** (removed from the displayed text):
 
-| Marker                                           | Meaning                                                                                      |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| A priority word after `—` or `-` in a heading    | `urgente`/`urgent` → 1, `alta`/`high` → 2, `média`/`media`/`medium` → 3                      |
-| `!1`, `!2`, `!3` in a task                       | priority; overrides the heading's                                                            |
-| `due:YYYY-MM-DD`, `(até DD/MM)`, `(until DD/MM)` | due date; `DD/MM` takes the occurrence closest to the cycle start, so a past date is overdue |
-| `(até DD/MM)` at the end of a heading            | due date for the tasks under it; a task's own date overrides it                              |
-| Leading number in a heading (`1.`)               | dropped from the name                                                                        |
-| Trailing `(n/m)` in a heading                    | ignored: progress comes from the checkboxes (open question 1)                                |
+| Marker                                           | Meaning                                                                                                                                                                        |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A priority word after `—` or `-` in a heading    | `urgente`/`urgent` → 1, `alta`/`high` → 2, `média`/`media`/`medium` → 3; `baixa`/`low` → no priority. The word is taken off the name either way, so changing it keeps task ids |
+| `!1`, `!2`, `!3` in a task                       | priority; overrides the heading's                                                                                                                                              |
+| `due:YYYY-MM-DD`, `(até DD/MM)`, `(until DD/MM)` | due date; `DD/MM` takes the occurrence closest to the cycle start, so a past date is overdue                                                                                   |
+| `(até DD/MM)` at the end of a heading            | due date for the tasks under it; a task's own date overrides it                                                                                                                |
+| Leading number in a heading (`1.`)               | dropped from the name                                                                                                                                                          |
+| Trailing `(n/m)` in a heading                    | ignored: progress comes from the checkboxes (open question 1)                                                                                                                  |
 
 Fenced code blocks are skipped. A date that doesn't exist (`31/02`,
 `due:2026-02-30`) stays in the text and produces an `invalid_due_date` warning;
@@ -716,6 +716,7 @@ Each story is one pull request.
 | 2026-12-12 | Claude implements and opens PRs; Erika reviews and merges.                                                                    |
 | 2026-12-14 | Priorities share their slots round-robin across projects; overdue and due-today tasks still come first (§5).                  |
 | 2026-12-14 | A `DD/MM` due date takes the occurrence closest to the cycle start, so a date just past is overdue (§4.2).                    |
+| 2026-12-14 | `baixa`/`low` in a heading sets no priority but is taken off the name, so task ids survive a priority change (§4.2).          |
 
 ## 14. Open questions
 
