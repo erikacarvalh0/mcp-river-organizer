@@ -96,10 +96,16 @@ export interface PriorityItem {
 
 export const DEFAULT_PRIORITY_COUNT = 5;
 
+interface RankedItem extends PriorityItem {
+  rank: number;
+}
+
 /**
- * Today's priorities (SPEC §5): open tasks sorted by overdue, due today,
- * priority (!1, !2, !3, then none) and source order. `tasks` must be in source
- * order.
+ * Today's priorities (SPEC §5). Open tasks are ranked by overdue, due today,
+ * priority (!1, !2, !3, then none) and source order. Overdue and due-today
+ * tasks come first, whatever their project. The remaining slots go round-robin
+ * across projects, so one project with many high-priority tasks can't take
+ * the whole list. The result is in rank order. `tasks` must be in source order.
  */
 export function todaysPriorities(
   tasks: Task[],
@@ -107,7 +113,8 @@ export function todaysPriorities(
   today: string,
   count = DEFAULT_PRIORITY_COUNT,
 ): PriorityItem[] {
-  return tasks
+  const limit = Math.max(0, count);
+  const ranked: RankedItem[] = tasks
     .map((task, order) => ({ task, order }))
     .filter(({ task }) => !isDone(task, state))
     .map(({ task, order }) => ({
@@ -123,8 +130,34 @@ export function todaysPriorities(
         (a.task.priority ?? 4) - (b.task.priority ?? 4) ||
         a.order - b.order,
     )
-    .slice(0, Math.max(0, count))
+    .map(({ task, overdue, dueToday }, rank) => ({ task, overdue, dueToday, rank }));
+
+  const urgent = ranked.filter((item) => item.overdue || item.dueToday).slice(0, limit);
+  const picked = [...urgent, ...roundRobin(ranked, limit - urgent.length)];
+  return picked
+    .sort((a, b) => a.rank - b.rank)
     .map(({ task, overdue, dueToday }) => ({ task, overdue, dueToday }));
+}
+
+/**
+ * Up to `slots` of the items that are neither overdue nor due today: one per
+ * project per round, projects in the order of their best-ranked task.
+ */
+function roundRobin(ranked: RankedItem[], slots: number): RankedItem[] {
+  const queues = new Map<string, RankedItem[]>();
+  for (const item of ranked) {
+    if (item.overdue || item.dueToday) continue;
+    const queue = queues.get(item.task.project) ?? [];
+    queue.push(item);
+    queues.set(item.task.project, queue);
+  }
+  const picked: RankedItem[] = [];
+  for (let round = 0; picked.length < slots; round++) {
+    const taken = [...queues.values()].map((queue) => queue[round]).filter((item) => !!item);
+    if (taken.length === 0) break;
+    picked.push(...taken.slice(0, slots - picked.length));
+  }
+  return picked;
 }
 
 /**
